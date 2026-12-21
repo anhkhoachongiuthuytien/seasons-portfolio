@@ -395,20 +395,20 @@ export function FourSeasonsHomeClient() {
                   fill
                   priority={idx === 0}
                   sizes="100vw"
-                  className="object-cover brightness-[0.82] contrast-[1.04]"
+                  className="object-cover"
                 />
               </div>
             );
           })}
 
-          {/* Calibrated Deeper Cinema Scrim */}
+          {/* Calibrated Cinema Scrim */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(7,12,18,0.86)_0%,rgba(7,12,18,0.56)_54%,rgba(7,12,18,0.72)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(8,14,20,0.80)_0%,rgba(8,14,20,0.44)_54%,rgba(8,14,20,0.62)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070C12]/88 via-transparent to-[#070C12]/55"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080e14]/82 via-transparent to-[#080e14]/45"
           />
 
           {/* Seamless Seasonal Crossing Atmospheric Veil */}

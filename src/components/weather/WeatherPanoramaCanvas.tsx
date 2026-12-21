@@ -29,7 +29,7 @@ export function WeatherPanoramaCanvas() {
         return;
       }
       if (pathname.startsWith("/reflection") || pathname.startsWith("/seasons-portfolio/reflection")) {
-        const finale = document.getElementById("chiem-nghiem-cuoi");
+        const finale = document.getElementById("dau-an-binh-minh");
         if (finale) {
           const top = finale.getBoundingClientRect().top;
           const fade = Math.max(0, Math.min(1, 1 - top / Math.max(1, window.innerHeight * 0.7)));
