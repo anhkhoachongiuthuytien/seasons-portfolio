@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-lexend), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: #faf6f2;
+  color: #1e2421;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+.font-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Vietnamese diacritic protection inside masked reveals */
+.diacritic-safe {
+  padding-top: 0.14em;
+  padding-bottom: 0.16em;
+  line-height: 1.22;
+}
+
+/* Variable Font Wind-Breath hover effect on Fraunces display headings */
+.wind-breath {
+  font-variation-settings: "SOFT" 45, "opsz" 72, "WONK" 0;
+  transition: font-variation-settings 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wind-breath:hover {
+  font-variation-settings: "SOFT" 100, "opsz" 144, "WONK" 1;
+  letter-spacing: 0.012em;
+}
+
+/* Field Weather Journal fine graph-paper texture (no chunky cards) */
+.journal-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      rgba(30, 36, 33, 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(30, 36, 33, 0.055) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Wet-lens animated subtle rain streaks on glass window frames */
+@keyframes rainStreakFall {
+  0% {
+    transform: translateY(-25%) rotate(12deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(115%) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+.wet-glass-streak {
+  animation: rainStreakFall 2.8s linear infinite;
+}
+
+/* Drifting sunlit cloud shadow over summer text */
+@keyframes cloudShadowDrift {
+  0% {
+    transform: translateX(-35%);
+  }
+  50% {
+    transform: translateX(35%);
+  }
+  100% {
+    transform: translateX(-35%);
+  }
+}
+
+.cloud-shadow-veil {
+  animation: cloudShadowDrift 14s ease-in-out infinite;
+}
+
+/* Soft aurora shimmer across dark arctic window frame */
+@keyframes auroraWave {
+  0%,
+  100% {
+    transform: translateX(-8%) skewX(-10deg);
+    opacity: 0.38;
+  }
+  50% {
+    transform: translateX(8%) skewX(8deg);
+    opacity: 0.68;
+  }
+}
+
+.aurora-glass-shimmer {
+  animation: auroraWave 8s ease-in-out infinite;
+}
+
+/* Focus ring */
+.season-focus:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Custom sleek horizontal scrollbar */
+.panorama-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.panorama-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.panorama-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 130, 140, 0.35);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wet-glass-streak,
+  .cloud-shadow-veil,
+  .aurora-glass-shimmer {
+    animation: none !important;
+  }
 }

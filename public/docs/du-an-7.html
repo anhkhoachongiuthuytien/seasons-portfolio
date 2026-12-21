@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân tích Diễn ngôn &amp; Sắc thái Báo chí — Đối chiếu Tin tức VnExpress &amp; SGGP</title>
+  <style>
+    :root {
+      --bg: #f1f3f6;
+      --paper: #ffffff;
+      --ink: #1a212b;
+      --accent: #0f766e;
+      --heading: #102438;
+      --line: #dbe2ea;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14.5px; line-height: 1.76;
+    }
+    .sheet {
+      max-width: 840px; margin: 0 auto; padding: 36px 40px 64px;
+      background: var(--paper); min-height: 100vh;
+      box-shadow: 0 2px 24px rgba(16, 36, 56, 0.08);
+    }
+    @media (max-width: 640px) { .sheet { padding: 24px 18px 48px; } }
+    .doc-header { border-bottom: 2px solid var(--heading); padding-bottom: 16px; margin-bottom: 26px; }
+    .doc-kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); font-weight: 700; margin-bottom: 6px;
+    }
+    h1 { margin: 0; font-size: 22px; line-height: 1.35; color: #0c1926; }
+    h2 { margin: 28px 0 10px; font-size: 17px; color: var(--heading); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    h3, h3.subhead { margin: 18px 0 8px; font-size: 15px; color: #1d354f; }
+    p { margin: 0 0 11px; color: var(--ink); overflow-wrap: anywhere; }
+    p.bullet { padding-left: 16px; }
+    .step-card {
+      border: 1px solid var(--line); border-left: 3px solid var(--accent);
+      background: #fafbfc; padding: 16px 18px; margin-bottom: 20px;
+    }
+    .step-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; letter-spacing: 0.15em; color: var(--accent); font-weight: 700; margin-bottom: 8px;
+    }
+    .tbl-wrap { width: 100%; overflow-x: auto; margin: 18px 0 24px; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.6; background: #fff; }
+    th, td { border: 1px solid #cbd5e1; padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--heading); font-weight: 700; }
+    td p { margin: 0 0 6px; } td p:last-child { margin-bottom: 0; }
+    figure.doc-fig {
+      margin: 14px 0 18px; padding: 8px; background: #f8fafc;
+      border: 1px solid var(--line); text-align: center;
+    }
+    figure.doc-fig img { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    strong { color: #0b1929; }
+  </style>
+</head>
+<body>
+  <article class="sheet">
+    <header class="doc-header">
+      <div class="doc-kicker">MÙA 07 · ĐÊM CỰC QUANG (-12°C) · 25032198</div>
+      <h1>Phân tích Diễn ngôn &amp; Sắc thái Báo chí — Đối chiếu Tin tức VnExpress &amp; SGGP</h1>
+    </header>
+    <p>1. Sự kiện lựa chọn</p>
+<p>Vụ nổ khí gas tại phố Nguyễn Văn Tuyết, phường Đống Đa, Hà Nội, khoảng 8h sáng ngày 24/11/2026. Vụ nổ làm sập một cửa hàng ăn uống đang cải tạo ở chân khu tập thể cũ, hư hại hàng chục nhà xung quanh, gây thương vong lớn và buộc hàng trăm hộ dân phải di dời. Đây là sự kiện xã hội nổi bật, được nhiều cơ quan báo chí đưa tin liên tục trong ngày.</p>
+<p>2. Hai bài báo từ hai nguồn tin</p>
+<p class='bullet'>• <strong>Bài 1 – VnExpress (Ngôi sao): </strong>“Nổ khí gas ở Hà Nội, 6 người chết” (đăng 09:13, 24/11/2026). <em>https://ngoisao.vnexpress.net/no-khi-gas-o-ha-noi-6-nguoi-chet-5148306.html</em></p>
+<p class='bullet'>• <strong>Bài 2 – Baomoi: </strong>“Vụ nổ ở phố Nguyễn Văn Tuyết: Thêm 1 nạn nhân tử vong” (đăng 22:26, 24/11/2026; Baomoi là trang tổng hợp, bài gốc của Báo Sài Gòn Giải Phóng). <em>https://baomoi.com/vu-no-o-pho-nguyen-van-tuyet-them-1-nan-nhan-tu-vong-c56592371.epi</em></p>
+<p>3. Prompt sử dụng với công cụ AI</p>
+<p><em>“Hãy đóng vai một nhà phân tích diễn ngôn. Phân tích bài báo sau đây: [dán toàn bộ nội dung bài báo]. Hãy xác định: (1) Sắc thái tình cảm chung của bài viết (tích cực, tiêu cực, hay trung tính)? (2) Những từ khóa hoặc cụm từ nào được nhấn mạnh? (3) Bài viết đang cố gắng định hình nhận thức của người đọc theo hướng nào?”</em></p>
+<p>4. Kết quả phân tích của AI</p>
+<h3 class='subhead'><strong>Bài 1 – VnExpress</strong></h3>
+<p class='bullet'>• <strong>Sắc thái: </strong>Tiêu cực (do bản chất sự kiện), giọng văn tường thuật khách quan, giàu chi tiết hiện trường.</p>
+<p class='bullet'>• <strong>Từ khóa nhấn mạnh: </strong>“nổ khí gas”, “6 người chết”, “đổ sập”, “bụi bay mù mịt”, “mảnh vỡ văng xa hơn 10 m”, “bung cửa cuốn”, “quán lẩu chuẩn bị khai trương”.</p>
+<p class='bullet'>• <strong>Định hình nhận thức: </strong>Tái hiện hiện trường như một “cảnh” để người đọc hình dung sức tàn phá, đồng thời nhấn mạnh sự vào cuộc của lãnh đạo thành phố (cứu nạn, di dời dân). Nguyên nhân được dùng từ thận trọng (“nghi do”, “đang được điều tra”).</p>
+<h3 class='subhead'><strong>Bài 2 – Baomoi (nguồn SGGP)</strong></h3>
+<p class='bullet'>• <strong>Sắc thái: </strong>Tiêu cực nhưng trung tính, thiên về thông tin hậu quả và hành chính – y tế.</p>
+<p class='bullet'>• <strong>Từ khóa nhấn mạnh: </strong>“tử vong”, “đa chấn thương”, “huy động tối đa nguồn lực”, “125 hộ dân phải di chuyển”, “tạm cư”, “rò rỉ khí gas”, “kết quả điều tra ban đầu”.</p>
+<p class='bullet'>• <strong>Định hình nhận thức: </strong>Hướng người đọc từ cú sốc ban đầu sang giai đoạn khắc phục: số nạn nhân, việc điều trị, bố trí chỗ ở cho dân, và nguyên nhân sơ bộ do cơ quan công an công bố. Tạo cảm giác sự việc đang được kiểm soát và có trách nhiệm giải trình.</p>
+<p>5. So sánh kết quả và nhận xét</p>
+<div class='tbl-wrap'><table><tr><th><h3 class='subhead'><strong>Tiêu chí</strong></h3></th><th><h3 class='subhead'><strong>VnExpress</strong></h3></th><th><h3 class='subhead'><strong>Baomoi (SGGP)</strong></h3></th></tr><tr><td><p>Thời điểm</p></td><td><p>Sáng 24/11 (cập nhật 13h)</p></td><td><p>Tối 24/11 (cập nhật 20h)</p></td></tr><tr><td><p>Số liệu</p></td><td><p>6 chết, 10 bị thương</p></td><td><p>7 chết, 9 bị thương</p></td></tr><tr><td><p>Cơ sở nổ</p></td><td><p>Quán lẩu sắp khai trương (ban đầu tưởng quán cháo lòng)</p></td><td><p>Nhà 110B-E4 đang cải tạo làm quán ăn</p></td></tr><tr><td><p>Nguyên nhân</p></td><td><p>“Nghi do khí gas”, đang điều tra</p></td><td><p>Sơ bộ: rò rỉ gas gặp nguồn nhiệt (Công an HN)</p></td></tr><tr><td><p>Trọng tâm</p></td><td><p>Hiện trường, cảnh cứu nạn</p></td><td><p>Nạn nhân, y tế, tái định cư</p></td></tr></table></div>
+<p><strong>Khác biệt trong cách đưa tin:</strong><strong> </strong>Hai bài chọn hai “khung” khác nhau: VnExpress kể lại khoảnh khắc và hiện trường, còn bài Baomoi/SGGP tập trung vào hậu quả và công tác khắc phục. Khác biệt về số nạn nhân và cách gọi cơ sở bị nổ chủ yếu do thời điểm đăng: tin đưa ban đầu và tin cập nhật sau đó khác nhau. Đây là điểm cần chú ý khi đọc tin nóng.</p>
+<p><strong>AI giúp tôi nhận ra:</strong><strong> </strong>(1) cùng một sự kiện có thể được định hình khác nhau qua lựa chọn từ ngữ và góc nhìn; (2) cách dùng từ “nghi do” và “sơ bộ” cho thấy nguyên nhân chưa phải kết luận cuối cùng; (3) cần đối chiếu nhiều nguồn và kiểm tra thời điểm đăng bài trước khi tin vào số liệu.</p>
+  </article>
+</body>
+</html>
