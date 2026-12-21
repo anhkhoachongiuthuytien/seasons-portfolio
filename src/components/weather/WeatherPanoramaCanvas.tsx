@@ -25,9 +25,16 @@ export function WeatherPanoramaCanvas() {
         return;
       }
       if (pathname === "/" || pathname === "/seasons-portfolio" || pathname === "/seasons-portfolio/") {
-        const threshold = window.innerHeight * 0.65;
-        const ratio = Math.max(0, Math.min(1, window.scrollY / Math.max(1, threshold)));
-        setCanvasOpacity(1 - ratio * 0.24);
+        // Keep full cinematic 3D weather strength throughout the 4 full-bleed seasonal chapters,
+        // then soften gently near the bottom 07-project archival showcase
+        const showcase = document.getElementById("du-an-bon-mua");
+        if (showcase) {
+          const top = showcase.getBoundingClientRect().top;
+          const fade = Math.max(0, Math.min(1, 1 - top / Math.max(1, window.innerHeight * 0.7)));
+          setCanvasOpacity(1 - fade * 0.8);
+          return;
+        }
+        setCanvasOpacity(1);
         return;
       }
       const threshold = window.innerHeight * 0.55;
