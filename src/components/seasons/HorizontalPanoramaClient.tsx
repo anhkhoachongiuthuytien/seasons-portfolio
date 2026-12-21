@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PROJECTS } from "@/data/portfolio";
 import { SEASON_THEMES } from "@/data/seasons";
+import { triggerWindImpulse } from "@/lib/scrollMotion";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import { SeasonAtmosphericFX } from "@/components/weather/SeasonAtmosphericFX";
@@ -43,8 +44,10 @@ export function HorizontalPanoramaClient() {
     if (viewMode !== "deck") return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowRight") {
+        triggerWindImpulse(4.8);
         setActiveIndex((i) => (i + 1) % PROJECTS.length);
       } else if (e.key === "ArrowLeft") {
+        triggerWindImpulse(-4.8);
         setActiveIndex((i) => (i - 1 + PROJECTS.length) % PROJECTS.length);
       }
     };
@@ -52,9 +55,19 @@ export function HorizontalPanoramaClient() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [viewMode]);
 
-  const goPrev = () =>
+  const goPrev = () => {
+    triggerWindImpulse(-4.8);
     setActiveIndex((i) => (i - 1 + PROJECTS.length) % PROJECTS.length);
-  const goNext = () => setActiveIndex((i) => (i + 1) % PROJECTS.length);
+  };
+  const goNext = () => {
+    triggerWindImpulse(4.8);
+    setActiveIndex((i) => (i + 1) % PROJECTS.length);
+  };
+  const selectIndex = (idx: number) => {
+    if (idx === activeIndex) return;
+    triggerWindImpulse(idx > activeIndex ? 4.4 : -4.4);
+    setActiveIndex(idx);
+  };
 
   return (
     <div
@@ -80,8 +93,10 @@ export function HorizontalPanoramaClient() {
             <div
               key={proj.slug}
               aria-hidden={!isCur}
-              className={`absolute inset-0 transition-all duration-1000 ease-out ${
-                isCur ? "scale-100 opacity-100" : "scale-106 opacity-0"
+              className={`absolute inset-0 transition-all duration-[1050ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                isCur
+                  ? "scale-100 blur-0 opacity-100"
+                  : "scale-108 blur-[6px] opacity-0"
               }`}
             >
               <Image
@@ -216,7 +231,7 @@ export function HorizontalPanoramaClient() {
                 return (
                   <div
                     key={proj.slug}
-                    onClick={() => !isCenter && setActiveIndex(idx)}
+                    onClick={() => !isCenter && selectIndex(idx)}
                     onMouseMove={(e) => {
                       if (!isCenter) return;
                       const r = e.currentTarget.getBoundingClientRect();
@@ -391,7 +406,7 @@ export function HorizontalPanoramaClient() {
                     <button
                       key={p.slug}
                       type="button"
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => selectIndex(idx)}
                       className="season-focus rounded-full border px-3 py-1.5 font-telemetry text-[9.5px] font-semibold transition-all"
                       style={{
                         backgroundColor: isCur
@@ -421,15 +436,17 @@ export function HorizontalPanoramaClient() {
                   href={`/projects/${proj.slug}`}
                   targetSeason={proj.seasonId}
                   onMouseEnter={() => setActiveIndex(proj.order - 1)}
-                  className="season-focus group relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 p-6 text-white shadow-[0_18px_48px_rgba(0,0,0,0.4)] transition-transform duration-300 hover:-translate-y-1.5"
+                  className="codrops-plate season-focus group relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 p-6 text-white shadow-[0_18px_48px_rgba(0,0,0,0.4)]"
                 >
-                  <Image
-                    src={proj.projectImage}
-                    alt={proj.title}
-                    fill
-                    sizes="(max-width: 768px) 92vw, 420px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-108"
-                  />
+                  <div className="codrops-plate-img absolute inset-0">
+                    <Image
+                      src={proj.projectImage}
+                      alt={proj.title}
+                      fill
+                      sizes="(max-width: 768px) 92vw, 420px"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/42 to-black/26" />
 
                   <div className="relative z-10 flex items-center justify-between font-telemetry text-[9.5px]">

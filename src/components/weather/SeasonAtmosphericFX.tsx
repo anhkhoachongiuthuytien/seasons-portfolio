@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { type SeasonId } from "@/data/seasons";
+import { scrollMotion } from "@/lib/scrollMotion";
 
 interface SeasonAtmosphericFXProps {
   seasonId: SeasonId;
@@ -359,6 +360,13 @@ export function SeasonAtmosphericFX({
       const h = canvas.height / dpr;
       const cur = seasonRef.current;
 
+      // Physical wind & vertical lift driven by Lenis scroll velocity + card-flip wind impulses!
+      const scrollWindX = Math.max(
+        -220,
+        Math.min(220, scrollMotion.velocity * 4.8 + scrollMotion.impulseWind * 58)
+      );
+      const scrollLiftY = Math.max(-140, Math.min(140, -scrollMotion.velocity * 3.2));
+
       // Smooth cursor interpolation & velocity decay
       mouse.smoothX += (mouse.x - mouse.smoothX) * Math.min(1, dt * 10);
       mouse.smoothY += (mouse.y - mouse.smoothY) * Math.min(1, dt * 10);
@@ -402,14 +410,14 @@ export function SeasonAtmosphericFX({
         }
         ctx.stroke();
 
-        // Fluttering 3D pink sakura petals reacting to cursor spring breeze
+        // Fluttering 3D pink sakura petals reacting to cursor breeze + scroll wind!
         const petalColors = ["#FAD1E0", "#F59EBC", "#FFE8F0", "#E97BA3"];
         for (let i = 0; i < count; i++) {
           const p = particles[i];
-          const wind = 36 + Math.sin(t * 0.9 + p.swayPhase) * 28;
+          const wind = 36 + Math.sin(t * 0.9 + p.swayPhase) * 28 + scrollWindX * 0.65;
           p.x += wind * p.depth * dt;
-          p.y += p.vy * 0.72 * p.depth * dt;
-          p.rot += (p.vRot + p.extraVx * 0.015) * dt;
+          p.y += (p.vy * 0.72 + scrollLiftY * 0.45) * p.depth * dt;
+          p.rot += (p.vRot + p.extraVx * 0.015 + scrollWindX * 0.008) * dt;
           applyCursorForce(p, 190, 2.6, dt);
 
           if (p.y > h + 24 || p.x > w + 42) {
@@ -417,6 +425,11 @@ export function SeasonAtmosphericFX({
             p.x = Math.random() * w - 120;
             p.extraVx = 0;
             p.extraVy = 0;
+          } else if (p.y < -28) {
+            p.y = h + 16;
+            p.x = Math.random() * w;
+          } else if (p.x < -46) {
+            p.x = w + 28;
           }
           const flip = 0.35 + 0.65 * Math.abs(Math.cos(t * p.flipSpeed + p.flipPhase));
           ctx.save();
@@ -563,10 +576,10 @@ export function SeasonAtmosphericFX({
         const leafColors = ["#D13B22", "#E87A24", "#F2B43A", "#A82A1A"];
         for (let i = 0; i < Math.floor(count * 0.75); i++) {
           const p = particles[i];
-          const gust = 62 + Math.sin(t * 1.25 + p.swayPhase) * 44;
+          const gust = 62 + Math.sin(t * 1.25 + p.swayPhase) * 44 + scrollWindX * 0.82;
           p.x += gust * p.depth * dt;
-          p.y += (p.vy * 0.85 + Math.cos(t * 1.6 + p.swayPhase) * 18) * p.depth * dt;
-          p.rot += (p.vRot * 1.35 + p.extraVx * 0.02) * dt;
+          p.y += (p.vy * 0.85 + Math.cos(t * 1.6 + p.swayPhase) * 18 + scrollLiftY * 0.5) * p.depth * dt;
+          p.rot += (p.vRot * 1.35 + p.extraVx * 0.02 + scrollWindX * 0.01) * dt;
           applyCursorForce(p, 210, 3.0, dt);
 
           if (p.y > h + 28 || p.x > w + 46) {
@@ -574,6 +587,10 @@ export function SeasonAtmosphericFX({
             p.x = Math.random() * w - 180;
             p.extraVx = 0;
             p.extraVy = 0;
+          } else if (p.y < -30) {
+            p.y = h + 18;
+          } else if (p.x < -52) {
+            p.x = w + 32;
           }
           const flip = 0.3 + 0.7 * Math.abs(Math.cos(t * p.flipSpeed + p.flipPhase));
           ctx.save();
@@ -628,8 +645,8 @@ export function SeasonAtmosphericFX({
         for (let i = 0; i < count; i++) {
           const p = particles[i];
           const sway = Math.sin(t * 1.1 + p.swayPhase) * 24 * p.depth;
-          p.x += (sway - 12 * p.depth) * dt;
-          p.y += p.vy * 0.62 * p.depth * dt;
+          p.x += (sway - 12 * p.depth + scrollWindX * 0.55 * p.depth) * dt;
+          p.y += (p.vy * 0.62 + scrollLiftY * 0.42) * p.depth * dt;
           p.rot += p.vRot * 0.45 * dt;
           applyCursorForce(p, 175, 2.2, dt);
 
@@ -638,6 +655,8 @@ export function SeasonAtmosphericFX({
             p.x = Math.random() * w;
             p.extraVx = 0;
             p.extraVy = 0;
+          } else if (p.y < -22) {
+            p.y = h + 14;
           }
           if (p.x < -20) p.x = w + 18;
           if (p.x > w + 20) p.x = -18;

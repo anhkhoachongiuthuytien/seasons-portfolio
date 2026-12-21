@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { OWNER_PROFILE } from "@/data/portfolio";
 import { SEASON_THEMES } from "@/data/seasons";
 import { withBasePath } from "@/lib/assetPath";
+import { scrollMotion } from "@/lib/scrollMotion";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "./WeatherLink";
 
@@ -13,30 +15,66 @@ const HORIZON_NODES = [
     href: "/",
     label: "4 Mùa",
     season: "spring-rain" as const,
-    match: (p: string) => p === "/" || p === "",
+    match: (p: string) =>
+      p === "/" ||
+      p === "" ||
+      p === "/seasons-portfolio" ||
+      p === "/seasons-portfolio/",
   },
   {
     href: "/projects",
     label: "Hành lang · 07",
     season: "summer-clouds" as const,
-    match: (p: string) => p.startsWith("/projects"),
+    match: (p: string) =>
+      p.startsWith("/projects") || p.startsWith("/seasons-portfolio/projects"),
   },
   {
     href: "/reflection",
     label: "Bình minh",
     season: "dawn-rainbow" as const,
-    match: (p: string) => p.startsWith("/reflection"),
+    match: (p: string) =>
+      p.startsWith("/reflection") ||
+      p.startsWith("/seasons-portfolio/reflection"),
   },
 ];
 
 /**
- * Refined Bottom Horizon Weather Bar:
- * Ultra-sleek translucent cinema dock with curved temperature line & live telemetry.
+ * Top Horizon Weather Bar with live 60fps integrated scroll progress hairline
  */
 export function HorizonWeatherBar() {
   const pathname = usePathname() || "/";
   const activeSeason = useWeatherStore((s) => s.activeSeason);
+  const seasonProgress = useWeatherStore((s) => s.seasonProgress);
   const theme = SEASON_THEMES[activeSeason];
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    let rafId = 0;
+    const isProjectsDeck =
+      pathname === "/projects" ||
+      pathname === "/projects/" ||
+      pathname === "/seasons-portfolio/projects" ||
+      pathname === "/seasons-portfolio/projects/";
+
+    const tick = () => {
+      rafId = window.requestAnimationFrame(tick);
+      if (!progressBarRef.current) return;
+      if (isProjectsDeck) {
+        const pct = Math.max(0, Math.min(1, useWeatherStore.getState().seasonProgress));
+        progressBarRef.current.style.transform = `scaleX(${pct.toFixed(4)})`;
+        return;
+      }
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const nativeRatio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const ratio = scrollMotion.lenis ? scrollMotion.progress : nativeRatio;
+      progressBarRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio)).toFixed(4)})`;
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [pathname, seasonProgress]);
 
   return (
     <nav
@@ -44,11 +82,11 @@ export function HorizonWeatherBar() {
       className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4"
     >
       <div
-        className="pointer-events-auto flex items-center gap-2 rounded-full border px-2.5 py-1.5 shadow-[0_14px_40px_rgba(8,16,26,0.28)] backdrop-blur-xl transition-colors duration-500 sm:gap-4 sm:px-4"
+        className="pointer-events-auto relative flex items-center gap-2 overflow-hidden rounded-full border px-2.5 py-1.5 shadow-[0_14px_40px_rgba(8,16,26,0.28)] backdrop-blur-xl transition-colors duration-500 sm:gap-4 sm:px-4"
         style={{
           backgroundColor: theme.isDark
-            ? "rgba(10, 18, 28, 0.78)"
-            : "rgba(255, 252, 248, 0.82)",
+            ? "rgba(10, 18, 28, 0.80)"
+            : "rgba(255, 252, 248, 0.84)",
           borderColor: theme.isDark
             ? "rgba(255, 255, 255, 0.16)"
             : "rgba(24, 34, 44, 0.14)",
@@ -82,7 +120,7 @@ export function HorizonWeatherBar() {
           style={{ backgroundColor: theme.inkHex }}
         />
 
-        {/* Curved Temperature Line + 3 Horizon Stops */}
+        {/* 3 Horizon Stops */}
         <div className="relative flex items-center gap-1 sm:gap-2">
           {HORIZON_NODES.map((node) => {
             const isActive = node.match(pathname);
@@ -126,6 +164,21 @@ export function HorizonWeatherBar() {
             {theme.temperatureLabel}
           </span>
           <span style={{ color: theme.inkMutedHex }}>· {theme.labelVi}</span>
+        </div>
+
+        {/* Live 60fps Bottom Hairline Scroll Progress Bar */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 bottom-0 left-5 h-[2px] overflow-hidden rounded-full bg-current/10"
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full origin-left will-change-transform"
+            style={{
+              transform: "scaleX(0)",
+              backgroundColor: theme.accentHex,
+            }}
+          />
         </div>
       </div>
     </nav>

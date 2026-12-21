@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import * as THREE from "three";
+import { scrollMotion } from "@/lib/scrollMotion";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherParticleEngine } from "./three/WeatherParticleEngine";
 
@@ -113,12 +114,17 @@ export function WeatherPanoramaCanvas() {
       const delta = Math.min(0.05, clock.getDelta());
       const elapsed = clock.elapsedTime;
       const state = useWeatherStore.getState();
+      // Decay card-flip wind impulse even on pages where Lenis is bypassed (`/projects`)
+      scrollMotion.impulseWind *= Math.pow(0.08, delta);
+      const scrollGust = Math.max(-4.5, Math.min(4.5, scrollMotion.velocity * 0.12));
+      const combinedWind =
+        state.horizontalVelocity + scrollGust + scrollMotion.impulseWind;
 
       engine.update({
         elapsed,
         delta,
         seasonId: state.activeSeason,
-        horizontalVelocity: state.horizontalVelocity,
+        horizontalVelocity: combinedWind,
         pointerX,
         reducedMotion,
       });

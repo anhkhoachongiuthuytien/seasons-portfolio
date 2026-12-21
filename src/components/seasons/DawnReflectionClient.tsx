@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { OWNER_PROFILE, PROJECTS, REFLECTION_CONTENT } from "@/data/portfolio";
 import { type SeasonId } from "@/data/seasons";
 import { withBasePath } from "@/lib/assetPath";
+import { scrollMotion, smoothScrollTo } from "@/lib/scrollMotion";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import { SeasonAtmosphericFX } from "@/components/weather/SeasonAtmosphericFX";
@@ -122,7 +123,7 @@ export function DawnReflectionClient() {
     });
   }, [activePlate.seasonId, scrubVal, setWeather]);
 
-  // Genuine `codrops/ColumnScroll` Opposite-Direction 3-Column Scroll Motion
+  // Genuine `codrops/ColumnScroll` Opposite-Direction 3-Column Scroll Motion + Tactile Velocity Skew
   useEffect(() => {
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -182,7 +183,25 @@ export function DawnReflectionClient() {
       }
     });
 
-    return () => mm.revert();
+    // Subtle tactile scroll-velocity skew on gallery photo plates (`codrops` kinetic feel)
+    const plates = colGridRef.current.querySelectorAll<HTMLElement>("[data-skew-plate]");
+    let rafId = 0;
+    let currentSkew = 0;
+    const tickSkew = () => {
+      rafId = window.requestAnimationFrame(tickSkew);
+      const targetSkew = Math.max(-2.6, Math.min(2.6, scrollMotion.velocity * 0.085));
+      currentSkew += (targetSkew - currentSkew) * 0.14;
+      if (Math.abs(currentSkew) < 0.02 && Math.abs(targetSkew) < 0.02) return;
+      plates.forEach((el) => {
+        el.style.transform = `skewY(${currentSkew.toFixed(2)}deg)`;
+      });
+    };
+    rafId = window.requestAnimationFrame(tickSkew);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      mm.revert();
+    };
   }, []);
 
   // Compute sun bead position along the Celestial Dawn Arc for current scrubVal (0..3)
@@ -354,12 +373,13 @@ export function DawnReflectionClient() {
 
           <div className="mt-3 flex items-center justify-between font-telemetry text-[9px] text-white/55">
             <span>KÉO THANH THỜI GIAN ĐỂ ĐỔI TRỜI TINH MƠ</span>
-            <a
-              href="#trien-lam-cot-nguoc"
+            <button
+              type="button"
+              onClick={() => smoothScrollTo("#trien-lam-cot-nguoc", { duration: 1.4 })}
               className="season-focus text-white/85 transition-colors hover:text-white"
             >
               CUỘN XUỐNG TRIỂN LÃM 3 CỘT ↓
-            </a>
+            </button>
           </div>
         </div>
       </header>
@@ -393,7 +413,7 @@ export function DawnReflectionClient() {
           {/* COLUMN 1 (LEFT — glides DOWN against scroll) */}
           <div ref={colLeftRef} className="flex flex-col gap-14 will-change-transform">
             {/* Plate 1: Xuân Tinh Mơ */}
-            <figure className="group">
+            <figure data-skew-plate className="group will-change-transform">
               <WeatherLink
                 href={PREDAWN_PLATES[0].href}
                 targetSeason="spring-rain"
@@ -443,7 +463,7 @@ export function DawnReflectionClient() {
             </article>
 
             {/* Plate 3: Thu Tinh Mơ */}
-            <figure className="group">
+            <figure data-skew-plate className="group will-change-transform">
               <WeatherLink
                 href={PREDAWN_PLATES[2].href}
                 targetSeason="autumn-gold"
@@ -496,7 +516,7 @@ export function DawnReflectionClient() {
             </article>
 
             {/* Plate 2: Hạ Tinh Mơ (Tall Arch Portrait Frame!) */}
-            <figure className="group">
+            <figure data-skew-plate className="group will-change-transform">
               <WeatherLink
                 href={PREDAWN_PLATES[1].href}
                 targetSeason="summer-clouds"
@@ -541,7 +561,7 @@ export function DawnReflectionClient() {
           {/* COLUMN 3 (RIGHT — glides DOWN opposite to center) */}
           <div ref={colRightRef} className="flex flex-col gap-14 will-change-transform">
             {/* Plate 4: Đông Tinh Mơ (Starry Alpine Lake) */}
-            <figure className="group">
+            <figure data-skew-plate className="group will-change-transform">
               <WeatherLink
                 href={PREDAWN_PLATES[3].href}
                 targetSeason="winter-snow"

@@ -11,6 +11,7 @@ import {
   type SeasonId,
 } from "@/data/seasons";
 import { withBasePath } from "@/lib/assetPath";
+import { smoothScrollTo } from "@/lib/scrollMotion";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import { SeasonAtmosphericFX } from "@/components/weather/SeasonAtmosphericFX";
@@ -151,15 +152,19 @@ export function FourSeasonsHomeClient() {
         if (!layer) continue;
         const dist = progress - i;
         const absDist = Math.abs(dist);
-        const opacity = Math.max(0, Math.min(1, 1 - absDist * 1.04));
+        // Smooth S-curve optical cross-dissolve + subtle focus-pull blur on crossing
+        const linear = Math.max(0, Math.min(1, 1 - absDist * 1.04));
+        const opacity = linear * linear * (3 - 2 * linear);
         const kenBurnsScale = reduced
           ? 1.03
-          : 1.03 + Math.min(0.11, absDist * 0.075) + (dist > 0 ? dist * 0.03 : 0);
-        const dollyY = reduced ? 0 : dist * -22;
+          : 1.025 + Math.min(0.11, absDist * 0.08) + (dist > 0 ? dist * 0.03 : 0);
+        const dollyY = reduced ? 0 : dist * -24;
         const mx = reduced ? 0 : sp.nx * -20;
         const my = reduced ? 0 : sp.ny * -13;
+        const focusBlur = reduced ? 0 : Math.min(5, absDist * 4.2);
 
         layer.style.opacity = opacity.toFixed(3);
+        layer.style.filter = focusBlur > 0.15 ? `blur(${focusBlur.toFixed(1)}px)` : "none";
         layer.style.transform = `translate3d(${mx.toFixed(1)}px, ${(my + dollyY).toFixed(1)}px, 0) scale(${kenBurnsScale.toFixed(4)})`;
       }
 
@@ -354,7 +359,7 @@ export function FourSeasonsHomeClient() {
 
   const jumpToStage = (idx: number) => {
     const el = stageRefs.current[idx];
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) smoothScrollTo(el, { duration: 1.45 });
   };
 
   const [springEntry, summerEntry, autumnEntry, winterEntry] =
