@@ -18,9 +18,16 @@ export function WeatherPanoramaCanvas() {
 
   useEffect(() => {
     const onScroll = () => {
-      // Full strength on `/projects` cinema panorama; gently soften when scrolled down onto paper text on `/` or `/projects/[slug]` or `/reflection`
+      // Full strength on `/projects` cinema panorama; keep rich ambient particles on `/` 4-season Sakura story;
+      // soften gently when reading long white archival documents on `/projects/[slug]` or `/reflection`
       if (pathname === "/projects" || pathname === "/projects/") {
         setCanvasOpacity(1);
+        return;
+      }
+      if (pathname === "/" || pathname === "/seasons-portfolio" || pathname === "/seasons-portfolio/") {
+        const threshold = window.innerHeight * 0.65;
+        const ratio = Math.max(0, Math.min(1, window.scrollY / Math.max(1, threshold)));
+        setCanvasOpacity(1 - ratio * 0.24);
         return;
       }
       const threshold = window.innerHeight * 0.55;
