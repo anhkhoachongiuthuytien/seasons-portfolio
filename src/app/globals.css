@@ -96,20 +96,130 @@ body {
   font-weight: 600;
 }
 
-/* Spring raindrop ripple ring */
+/* Spring raindrop ripple ring (double concentric wave) */
 @keyframes pondRipple {
   0% {
-    transform: translate(-50%, -50%) scale(0.18);
-    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.16);
+    opacity: 0.78;
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.8);
+    transform: translate(-50%, -50%) scale(3.1);
     opacity: 0;
   }
 }
 
 .pond-ripple-ring {
-  animation: pondRipple 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pondRipple 1.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pond-ripple-ring-echo {
+  animation: pondRipple 1.75s cubic-bezier(0.16, 1, 0.3, 1) 0.16s forwards;
+  opacity: 0;
+}
+
+/* Delicate orbital sakura halo around hero portrait */
+@keyframes orbitHaloSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.avatar-orbit-ring {
+  animation: orbitHaloSpin 26s linear infinite;
+}
+
+/* Flowing scroll-down light drop indicator */
+@keyframes scrollDropPulse {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.scroll-cue-drop {
+  animation: scrollDropPulse 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Subtle luxury silk sheen sweep across primary cinema CTA buttons */
+@keyframes ctaSilkSheen {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  35%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.cta-sheen-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-sheen-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  animation: ctaSilkSheen 5.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Slow crystalline rotation for Winter ice star emblem */
+@keyframes crystalSlowSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.72;
+  }
+}
+
+.winter-crystal-spin {
+  animation: crystalSlowSpin 18s linear infinite;
+}
+
+/* Cinematic letterbox corner glow pulse */
+@keyframes gentleBreath {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+.season-ambient-breath {
+  animation: gentleBreath 6.5s ease-in-out infinite;
 }
 
 .font-telemetry {
@@ -227,7 +337,12 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .wet-glass-streak,
   .cloud-shadow-veil,
-  .aurora-glass-shimmer {
+  .aurora-glass-shimmer,
+  .avatar-orbit-ring,
+  .scroll-cue-drop,
+  .cta-sheen-btn::after,
+  .winter-crystal-spin,
+  .season-ambient-breath {
     animation: none !important;
   }
 }
