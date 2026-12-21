@@ -1,17 +1,36 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import * as THREE from "three";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherParticleEngine } from "./three/WeatherParticleEngine";
 
 /**
- * Persistent Root 3D Weather Engine (`fixed inset-0 z-10 pointer-events-none`)
- * Never unmounts across route changes — smoothly morphs Rain, Snow, Sakura Petals,
- * Autumn Leaves, Volumetric Fog, Aurora Curtain & 3D Seasonal Birds in real time.
+ * Persistent Root 3D Weather Engine (`fixed inset-0 z-20 pointer-events-none`)
+ * Smartly dims to a gentle whisper when scrolling onto paper reading surfaces
+ * so rain/petals enhance atmospheric scenes without ever cluttering readable prose!
  */
 export function WeatherPanoramaCanvas() {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname() || "/";
+  const [canvasOpacity, setCanvasOpacity] = useState(1);
+
+  useEffect(() => {
+    const onScroll = () => {
+      // Full strength on `/projects` cinema panorama; gently soften when scrolled down onto paper text on `/` or `/projects/[slug]` or `/reflection`
+      if (pathname === "/projects" || pathname === "/projects/") {
+        setCanvasOpacity(1);
+        return;
+      }
+      const threshold = window.innerHeight * 0.55;
+      const ratio = Math.max(0, Math.min(1, window.scrollY / Math.max(1, threshold)));
+      setCanvasOpacity(1 - ratio * 0.84);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -46,12 +65,6 @@ export function WeatherPanoramaCanvas() {
       50
     );
     camera.position.set(0, 0, 7.5);
-
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x6b7c8f, 1.35);
-    scene.add(hemiLight);
-    const dirLight = new THREE.DirectionalLight(0xfff5e4, 1.2);
-    dirLight.position.set(5, 7, 6);
-    scene.add(dirLight);
 
     const engine = new WeatherParticleEngine(dpr, reducedMotion);
     scene.add(engine.group);
@@ -114,7 +127,8 @@ export function WeatherPanoramaCanvas() {
     <div
       ref={hostRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-20 overflow-hidden transition-opacity duration-500"
+      style={{ opacity: canvasOpacity }}
     />
   );
 }

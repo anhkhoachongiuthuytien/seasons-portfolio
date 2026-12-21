@@ -30,10 +30,8 @@ const HORIZON_NODES = [
 ];
 
 /**
- * Signature Navigation: Bottom Horizon Weather Bar
- * (NO traditional top navbar, NO vertical side ruler).
- * Displays a live curved temperature graph + active season telemetry + USSH identity,
- * automatically adapting ink & translucent glass to dark vs daylight seasons!
+ * Refined Bottom Horizon Weather Bar:
+ * Ultra-sleek translucent cinema dock with curved temperature line & live telemetry.
  */
 export function HorizonWeatherBar() {
   const pathname = usePathname() || "/";
@@ -43,61 +41,49 @@ export function HorizonWeatherBar() {
   return (
     <nav
       aria-label="Đường Chân Trời Thời Tiết"
-      className="fixed right-3 bottom-3 left-3 z-40 mx-auto max-w-[1060px] transition-all duration-500 sm:right-6 sm:bottom-4 sm:left-6"
+      className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-4"
     >
       <div
-        className="relative flex items-center justify-between gap-3 rounded-full border px-3.5 py-2 shadow-[0_12px_36px_rgba(12,24,36,0.18)] backdrop-blur-xl transition-colors duration-500 sm:px-5 sm:py-2.5"
+        className="pointer-events-auto flex items-center gap-2 rounded-full border px-2.5 py-1.5 shadow-[0_14px_40px_rgba(8,16,26,0.28)] backdrop-blur-xl transition-colors duration-500 sm:gap-4 sm:px-4"
         style={{
-          backgroundColor: theme.surfaceCss,
-          borderColor: theme.borderCss,
+          backgroundColor: theme.isDark
+            ? "rgba(10, 18, 28, 0.78)"
+            : "rgba(255, 252, 248, 0.82)",
+          borderColor: theme.isDark
+            ? "rgba(255, 255, 255, 0.16)"
+            : "rgba(24, 34, 44, 0.14)",
           color: theme.inkHex,
         }}
       >
-        {/* Left: Compact USSH Seal + Student Name */}
+        {/* Compact USSH Seal */}
         <WeatherLink
           href="/"
           targetSeason="spring-rain"
-          className="season-focus flex min-w-0 shrink items-center gap-2.5"
+          title={`${OWNER_PROFILE.fullName} · ${OWNER_PROFILE.university}`}
+          className="season-focus flex shrink-0 items-center gap-2 pr-1"
         >
-          <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full border border-black/15 bg-white p-[1px]">
+          <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full border border-black/15 bg-white p-[1px]">
             <Image
               src={withBasePath("/images/logo-ussh.png")}
               alt="VNU-USSH"
               fill
-              sizes="32px"
-              className="object-contain p-[1px]"
+              sizes="28px"
+              className="object-contain p-[0.5px]"
             />
           </span>
-          <div className="hidden min-w-0 flex-col leading-tight md:flex">
-            <span className="font-display truncate text-[13px] font-semibold">
-              {OWNER_PROFILE.fullName}
-            </span>
-            <span
-              className="font-telemetry text-[9px]"
-              style={{ color: theme.inkMutedHex }}
-            >
-              {OWNER_PROFILE.studentId} · {OWNER_PROFILE.major}
-            </span>
-          </div>
+          <span className="font-display hidden text-[12.5px] font-medium md:inline">
+            {OWNER_PROFILE.fullName}
+          </span>
         </WeatherLink>
 
-        {/* Center: Curved Temperature Horizon Line connecting 3 Destinations */}
-        <div className="relative flex items-center gap-2 sm:gap-5">
-          {/* Subtle Sine Temperature Curve behind the 3 horizon destinations */}
-          <svg
-            viewBox="0 0 280 24"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-6 w-full -translate-y-1/2 opacity-35 sm:block"
-          >
-            <path
-              d="M 8 15 C 62 3, 118 22, 178 8 C 216 0, 248 18, 272 11"
-              fill="none"
-              stroke={theme.accentHex}
-              strokeWidth="1.25"
-              strokeDasharray="3 4"
-            />
-          </svg>
+        <span
+          aria-hidden="true"
+          className="h-3.5 w-px opacity-25"
+          style={{ backgroundColor: theme.inkHex }}
+        />
 
+        {/* Curved Temperature Line + 3 Horizon Stops */}
+        <div className="relative flex items-center gap-1 sm:gap-2">
           {HORIZON_NODES.map((node) => {
             const isActive = node.match(pathname);
             return (
@@ -106,7 +92,7 @@ export function HorizonWeatherBar() {
                 href={node.href}
                 targetSeason={node.season}
                 aria-current={isActive ? "page" : undefined}
-                className="season-focus relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 font-telemetry text-[10px] transition-all duration-300 sm:px-3.5 sm:text-[10.5px]"
+                className="season-focus relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 font-telemetry text-[9.5px] transition-all duration-300 sm:px-3 sm:text-[10px]"
                 style={{
                   backgroundColor: isActive ? theme.accentSoftCss : "transparent",
                   color: isActive ? theme.accentHex : theme.inkHex,
@@ -115,12 +101,11 @@ export function HorizonWeatherBar() {
               >
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full transition-transform duration-300"
+                  className="h-1.5 w-1.5 rounded-full"
                   style={{
                     backgroundColor: isActive
                       ? theme.accentHex
                       : theme.inkMutedHex,
-                    transform: isActive ? "scale(1.35)" : "scale(0.85)",
                   }}
                 />
                 <span>{node.label}</span>
@@ -129,26 +114,18 @@ export function HorizonWeatherBar() {
           })}
         </div>
 
-        {/* Right: Live Weather Telemetry Readout */}
-        <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
-          <span
-            className="h-4 w-px"
-            style={{ backgroundColor: theme.borderCss }}
-          />
-          <div className="flex flex-col items-end leading-tight">
-            <span
-              className="font-telemetry text-[10.5px] font-semibold"
-              style={{ color: theme.accentHex }}
-            >
-              {theme.temperatureLabel}
-            </span>
-            <span
-              className="font-telemetry text-[8.5px]"
-              style={{ color: theme.inkMutedHex }}
-            >
-              {theme.labelVi}
-            </span>
-          </div>
+        <span
+          aria-hidden="true"
+          className="hidden h-3.5 w-px opacity-25 sm:block"
+          style={{ backgroundColor: theme.inkHex }}
+        />
+
+        {/* Live Compact Temperature & Season */}
+        <div className="hidden items-center gap-1.5 pr-1 font-telemetry text-[9.5px] sm:flex">
+          <span style={{ color: theme.accentHex }} className="font-semibold">
+            {theme.temperatureLabel}
+          </span>
+          <span style={{ color: theme.inkMutedHex }}>· {theme.labelVi}</span>
         </div>
       </div>
     </nav>
