@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
 
 const isGithubPages = process.env.GITHUB_PAGES === "true";
+const isStaticExport = isGithubPages || process.env.STATIC_EXPORT === "true";
 
 const nextConfig: NextConfig = {
-  ...(isGithubPages
+  ...(isStaticExport
     ? {
         output: "export",
-        basePath: "/seasons-portfolio",
+        ...(isGithubPages ? { basePath: "/seasons-portfolio" } : {}),
         trailingSlash: true,
       }
     : {
