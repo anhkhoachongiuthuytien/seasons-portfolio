@@ -222,6 +222,25 @@ body {
   animation: gentleBreath 6.5s ease-in-out infinite;
 }
 
+/* Codrops ColumnScroll signature elastic outer-squeeze + inner counter-zoom */
+.codrops-plate {
+  transition: transform 0.95s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.codrops-plate:hover {
+  transform: scaleX(0.95) scaleY(0.96);
+}
+
+.codrops-plate-img {
+  transition: transform 1.15s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+.codrops-plate:hover .codrops-plate-img {
+  transform: scale(1.16);
+}
+
 .font-telemetry {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
