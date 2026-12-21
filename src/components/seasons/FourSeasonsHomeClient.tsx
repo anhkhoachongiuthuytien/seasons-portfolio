@@ -163,7 +163,7 @@ export function FourSeasonsHomeClient() {
         layer.style.transform = `translate3d(${mx.toFixed(1)}px, ${(my + dollyY).toFixed(1)}px, 0) scale(${kenBurnsScale.toFixed(4)})`;
       }
 
-      // Luminous atmospheric veil gently pulsing across seasonal boundaries
+      // Luminous atmospheric veil gently pulsing across seasonal boundaries (subtle, never harsh)
       const veil = transitionVeilRef.current;
       if (veil) {
         const frac = progress - Math.floor(progress);
@@ -172,7 +172,7 @@ export function FourSeasonsHomeClient() {
           TRANSITION_VEIL_COLORS.length - 1,
           Math.floor(progress)
         );
-        veil.style.opacity = (boundaryPulse * 0.65).toFixed(3);
+        veil.style.opacity = (boundaryPulse * 0.28).toFixed(3);
         veil.style.background = `radial-gradient(ellipse 90% 60% at 50% 42%, ${TRANSITION_VEIL_COLORS[veilIdx]}, transparent 74%)`;
       }
 
@@ -395,20 +395,20 @@ export function FourSeasonsHomeClient() {
                   fill
                   priority={idx === 0}
                   sizes="100vw"
-                  className="object-cover"
+                  className="object-cover brightness-[0.82] contrast-[1.04]"
                 />
               </div>
             );
           })}
 
-          {/* Calibrated Cinema Scrim */}
+          {/* Calibrated Deeper Cinema Scrim */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(8,14,20,0.80)_0%,rgba(8,14,20,0.44)_54%,rgba(8,14,20,0.62)_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(7,12,18,0.86)_0%,rgba(7,12,18,0.56)_54%,rgba(7,12,18,0.72)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080e14]/82 via-transparent to-[#080e14]/45"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070C12]/88 via-transparent to-[#070C12]/55"
           />
 
           {/* Seamless Seasonal Crossing Atmospheric Veil */}

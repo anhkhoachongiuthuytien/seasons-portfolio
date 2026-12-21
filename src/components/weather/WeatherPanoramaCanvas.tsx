@@ -28,6 +28,17 @@ export function WeatherPanoramaCanvas() {
         setCanvasOpacity(1);
         return;
       }
+      if (pathname.startsWith("/reflection") || pathname.startsWith("/seasons-portfolio/reflection")) {
+        const finale = document.getElementById("chiem-nghiem-cuoi");
+        if (finale) {
+          const top = finale.getBoundingClientRect().top;
+          const fade = Math.max(0, Math.min(1, 1 - top / Math.max(1, window.innerHeight * 0.7)));
+          setCanvasOpacity(0.85 - fade * 0.65);
+          return;
+        }
+        setCanvasOpacity(0.85);
+        return;
+      }
       const threshold = window.innerHeight * 0.55;
       const ratio = Math.max(0, Math.min(1, window.scrollY / Math.max(1, threshold)));
       setCanvasOpacity(1 - ratio * 0.84);
