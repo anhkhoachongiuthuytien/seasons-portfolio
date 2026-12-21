@@ -1,15 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { type ProjectEntry } from "@/data/portfolio";
 import { SEASON_THEMES } from "@/data/seasons";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import {
-  CondensationReveal,
   HandDrawnInkText,
-  WindBreathHeading,
+  KineticMaskHeading,
+  PoeticInkHeading,
+  ScrambleTelemetry,
 } from "@/components/weather/WeatherTypography";
 
 interface SeasonWindowDetailClientProps {
@@ -19,15 +20,20 @@ interface SeasonWindowDetailClientProps {
 }
 
 /**
- * `/projects/[slug]` — 64vh Full-Bleed Season Window Hero
- * followed by a serene Archival White Reading Desk & Visual Prev/Next Window Cards.
+ * `/projects/[slug]` — Scroll-Parallax 64vh Season Window Hero + Live Top Reading Progress Hairline
+ * + Scramble Meteorological Instrumentation + Editorial Drop-Cap + Focus-Expand White Archival Desk.
  */
 export function SeasonWindowDetailClient({
   project,
   prevProject,
   nextProject,
 }: SeasonWindowDetailClientProps) {
+  const [scrollY, setScrollY] = useState(0);
+  const [readProgress, setReadProgress] = useState(0);
+  const [expandedDoc, setExpandedDoc] = useState(false);
+
   const theme = SEASON_THEMES[project.seasonId];
+  const accentForPaper = theme.isDark ? "#0F766E" : theme.accentHex;
   const setWeather = useWeatherStore((s) => s.setWeather);
 
   useEffect(() => {
@@ -37,25 +43,69 @@ export function SeasonWindowDetailClient({
     });
   }, [project.seasonId, setWeather]);
 
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrollY(y);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setReadProgress(Math.min(100, (y / maxScroll) * 100));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const heroParallaxY = Math.min(90, scrollY * 0.22);
+  const heroScale = 1 + Math.min(0.12, scrollY * 0.00022);
+
   return (
     <article className="relative w-full bg-[#FAF8F5]">
-      {/* 64vh FULL-BLEED SEASON WINDOW BANNER */}
+      {/* Live Top Seasonal Reading Progress Hairline */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 z-50 h-[3px] transition-[width] duration-100"
+        style={{
+          width: `${readProgress}%`,
+          backgroundColor: theme.accentHex,
+        }}
+      />
+
+      {/* 64vh FULL-BLEED SCROLL-PARALLAX SEASON WINDOW BANNER */}
       <header
         className="relative flex min-h-[64vh] w-full flex-col justify-between overflow-hidden px-5 pt-7 pb-12 sm:px-10"
         style={{ backgroundColor: theme.bgHex }}
       >
-        <Image
-          src={theme.sceneImage}
-          alt={project.title}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/28 to-black/82"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            transform: `translate3d(0, ${heroParallaxY.toFixed(1)}px, 0) scale(${heroScale.toFixed(3)})`,
+          }}
+        >
+          <Image
+            src={theme.sceneImage}
+            alt={project.title}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/58 via-black/30 to-black/84"
         />
+
+        {/* Oversized Outline Project Code Watermark */}
+        <span
+          aria-hidden="true"
+          className="font-arch text-outline-ghost pointer-events-none absolute right-6 bottom-6 hidden select-none text-[clamp(4.5rem,11vw,9.5rem)] font-bold leading-none opacity-45 md:block"
+        >
+          {project.code}
+        </span>
 
         <div className="relative z-30 mx-auto flex w-full max-w-[1160px] flex-wrap items-center justify-between gap-3 text-white">
           <WeatherLink
@@ -63,32 +113,32 @@ export function SeasonWindowDetailClient({
             targetSeason={project.seasonId}
             className="season-focus inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/32 px-4 py-1.5 font-telemetry text-[10px] text-white backdrop-blur-md transition-colors hover:bg-black/55"
           >
-            ← Quay lại Hành lang 07 Mùa
+            ← Quay lại Sân khấu 07 Mùa
           </WeatherLink>
 
-          <span className="font-telemetry rounded-full border border-white/25 bg-black/32 px-3.5 py-1.5 text-[10px] text-white/95 backdrop-blur-md">
-            {project.code} · {theme.labelVi} · {theme.temperatureLabel} ·{" "}
-            {theme.windLabel}
+          <span className="rounded-full border border-white/25 bg-black/32 px-3.5 py-1.5 text-white/95 backdrop-blur-md">
+            <ScrambleTelemetry
+              text={`${project.code} · ${theme.labelVi} · ${theme.temperatureLabel} · ${theme.windLabel}`}
+              className="text-[10px]"
+            />
           </span>
         </div>
 
         <div className="relative z-30 mx-auto mt-16 w-full max-w-[1160px] text-white">
-          <CondensationReveal scrollTriggered={false} triggerKey={project.slug}>
-            <span className="font-telemetry text-[10.5px] text-white/85">
-              {project.shortSubtitle}
-            </span>
+          <span className="font-telemetry block text-[10.5px] text-white/85">
+            {project.shortSubtitle}
+          </span>
 
-            <WindBreathHeading
-              as="h1"
-              className="mt-2.5 max-w-4xl text-[clamp(2rem,4.3vw,3.6rem)] font-medium text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.42)]"
-            >
-              {project.title}
-            </WindBreathHeading>
+          <KineticMaskHeading
+            as="h1"
+            text={project.title}
+            scrollTriggered={false}
+            className="font-arch mt-2.5 max-w-4xl text-[clamp(2rem,4.3vw,3.6rem)] font-bold text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.42)]"
+          />
 
-            <p className="mt-4 max-w-3xl text-[16.5px] leading-[1.75] text-white/90">
-              {project.summary}
-            </p>
-          </CondensationReveal>
+          <p className="mt-4 max-w-3xl text-[16.5px] leading-[1.75] text-white/90">
+            {project.summary}
+          </p>
         </div>
       </header>
 
@@ -99,20 +149,23 @@ export function SeasonWindowDetailClient({
             <div className="lg:col-span-8">
               <span
                 className="font-telemetry text-[10px] font-semibold"
-                style={{ color: theme.isDark ? "#0F766E" : theme.accentHex }}
+                style={{ color: accentForPaper }}
               >
                 GHI CHÉP QUAN SÁT & BÀI HỌC RÚT RA
               </span>
-              <p className="mt-3 text-[16px] leading-[1.82] text-[#2F3A46]">
+              <p className="drop-cap-editorial mt-3 text-[16px] leading-[1.86] text-[#2F3A46]">
                 {project.extendedNotes}
               </p>
               <blockquote
-                className="font-display mt-4 border-l-2 pl-4 text-[19px] italic leading-[1.58] text-[#111922]"
-                style={{
-                  borderColor: theme.isDark ? "#0F766E" : theme.accentHex,
-                }}
+                className="mt-5 border-l-2 pl-5"
+                style={{ borderColor: accentForPaper }}
               >
-                “{project.lesson}”
+                <PoeticInkHeading
+                  as="h3"
+                  className="text-[clamp(1.35rem,2.2vw,1.8rem)] font-medium leading-[1.42] text-[#111922]"
+                >
+                  “{project.lesson}”
+                </PoeticInkHeading>
               </blockquote>
             </div>
 
@@ -168,25 +221,31 @@ export function SeasonWindowDetailClient({
               <div>
                 <span
                   className="font-telemetry text-[10px] font-semibold"
-                  style={{ color: theme.isDark ? "#0F766E" : theme.accentHex }}
+                  style={{ color: accentForPaper }}
                 >
-                  HỒ SƠ TÀI LIỆU GỐC
+                  HỒ SƠ TÀI LIỆU GỐC · NỀN GIẤY TRẮNG
                 </span>
-                <h2 className="font-display mt-1 text-2xl font-medium text-[#111922]">
+                <h2 className="font-arch mt-1 text-2xl font-bold text-[#111922]">
                   {project.deliverableType}
                 </h2>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setExpandedDoc((v) => !v)}
+                  className="season-focus rounded-full border border-[#1A212B]/25 bg-white px-3.5 py-1.5 font-telemetry text-[10px] text-[#1A212B] transition-colors hover:border-[#1A212B]"
+                >
+                  {expandedDoc ? "Thu gọn khung" : "Phóng rộng khung đọc"}
+                </button>
+
                 <a
                   href={project.embedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="season-focus font-telemetry text-[10.5px] text-[#1A212B]"
                 >
-                  <HandDrawnInkText
-                    accentColor={theme.isDark ? "#0F766E" : theme.accentHex}
-                  >
+                  <HandDrawnInkText accentColor={accentForPaper}>
                     Đọc toàn màn hình ↗
                   </HandDrawnInkText>
                 </a>
@@ -210,7 +269,9 @@ export function SeasonWindowDetailClient({
               <iframe
                 src={project.embedUrl}
                 title={`Tài liệu gốc — ${project.title}`}
-                className="h-[78vh] min-h-[580px] w-full border-0 bg-white"
+                className={`w-full border-0 bg-white transition-[height] duration-300 ${
+                  expandedDoc ? "h-[92vh]" : "h-[78vh] min-h-[580px]"
+                }`}
               />
             </div>
           </div>

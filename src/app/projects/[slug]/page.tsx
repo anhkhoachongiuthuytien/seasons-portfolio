@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -27,7 +28,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProjectDetailPage({
+async function ProjectDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -43,5 +44,17 @@ export default async function ProjectDetailPage({
       prevProject={prev}
       nextProject={next}
     />
+  );
+}
+
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F5]" />}>
+      <ProjectDetailContent params={params} />
+    </Suspense>
   );
 }

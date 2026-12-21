@@ -14,7 +14,12 @@ import { withBasePath } from "@/lib/assetPath";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import {
+  FrostCrystalHeading,
   HandDrawnInkText,
+  KineticMaskHeading,
+  PoeticInkHeading,
+  ScrambleTelemetry,
+  SunbeamShimmerHeading,
   WindBreathHeading,
 } from "@/components/weather/WeatherTypography";
 
@@ -29,28 +34,36 @@ const SEASON_STAGES: SeasonId[] = [
   "winter-snow",
 ];
 
+interface PondRipple {
+  id: number;
+  x: number;
+  y: number;
+}
+
 /**
- * `/` — Seamless Single-Season Opening (Mùa Xuân) -> Continuous Scroll Journey (Xuân → Hạ → Thu → Đông)
- * - At scroll 0%: Pure, uncluttered Mùa Xuân full-bleed cinema opening (no 4-season card grid!).
- * - Scrolling down smoothly cross-fades the full-screen Makoto Shinkai landscape, 3D WebGL weather,
- *   and bottom Horizon Weather Bar one season at a time: Xuân (18°C) → Hạ (31°C) → Thu (19°C) → Đông (-2°C).
- * - Ends with a clean visual 07-project filmstrip gateway.
+ * `/` — Seamless Pure-Spring Opening -> Continuous Scroll Cinema (Xuân → Hạ → Thu → Đông)
+ * Every season now carries its own signature interactive atmosphere + distinct typographic identity:
+ * - Xuân: Interactive Pond Raindrop Ripples + Fraunces Silk Mask Reveal + Ghost Watermark
+ * - Hạ:   Mouse-Tracking Golden Sunbeam Lens-Flare + Space Grotesk Sunbeam Shimmer + Outline Numeral
+ * - Thu:  Asymmetric Editorial Magazine Pull-Quote + Cormorant Garamond Italic Letterpress
+ * - Đông: Interactive Frost-Melt Cursor Clearing + Glacial Frost Crystal Shimmer
  */
 export function FourSeasonsHomeClient() {
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [stageProgress, setStageProgress] = useState(0);
-  const [heroParallax, setHeroParallax] = useState({ x: 0, y: 0 });
+  const [pointer, setPointer] = useState({ nx: 0, ny: 0, px: 50, py: 45 });
+  const [ripples, setRipples] = useState<PondRipple[]>([]);
 
   const journeyRef = useRef<HTMLDivElement | null>(null);
   const stageRefs = useRef<(HTMLElement | null)[]>([]);
-  const showcaseRef = useRef<HTMLElement | null>(null);
+  const lastRippleRef = useRef(0);
+  const rippleIdRef = useRef(0);
   const setWeather = useWeatherStore((s) => s.setWeather);
 
   const activeSeasonId = SEASON_STAGES[activeStageIdx] ?? "spring-rain";
   const activeTheme = SEASON_THEMES[activeSeasonId];
   const activeMeta = FOUR_CURTAIN_SEASONS[activeStageIdx] ?? FOUR_CURTAIN_SEASONS[0];
 
-  // Sync live 3D WebGL weather particles & Bottom Horizon Weather Bar with current scrolled season
   useEffect(() => {
     setWeather({
       activeSeason: activeSeasonId,
@@ -59,7 +72,6 @@ export function FourSeasonsHomeClient() {
     });
   }, [activeSeasonId, stageProgress, setWeather]);
 
-  // Continuous scroll observer across the 4 full-viewport seasonal chapters (Xuân -> Hạ -> Thu -> Đông)
   useEffect(() => {
     const onScroll = () => {
       const vhMid = window.innerHeight * 0.48;
@@ -69,7 +81,6 @@ export function FourSeasonsHomeClient() {
       stageRefs.current.forEach((el, idx) => {
         if (!el) return;
         const r = el.getBoundingClientRect();
-        // If viewport center is inside this stage, prioritize it strongly
         if (r.top <= vhMid && r.bottom >= vhMid) {
           bestIdx = idx;
           bestDist = -1;
@@ -89,8 +100,7 @@ export function FourSeasonsHomeClient() {
       if (journey) {
         const jr = journey.getBoundingClientRect();
         const total = Math.max(1, jr.height - window.innerHeight);
-        const pct = Math.max(0, Math.min(1, -jr.top / total));
-        setStageProgress(pct);
+        setStageProgress(Math.max(0, Math.min(1, -jr.top / total)));
       }
     };
 
@@ -111,16 +121,16 @@ export function FourSeasonsHomeClient() {
           const line = panel.querySelector<HTMLElement>("[data-chapter-rule]");
           gsap.fromTo(
             panel,
-            { opacity: 0, y: 40 },
+            { opacity: 0.25, y: 36 },
             {
               opacity: 1,
               y: 0,
-              duration: 0.9,
+              duration: 0.85,
               ease: "power3.out",
-              clearProps: "transform",
+              clearProps: "transform,opacity",
               scrollTrigger: {
                 trigger: panel,
-                start: "top 80%",
+                start: "top 82%",
                 once: true,
               },
             }
@@ -131,11 +141,11 @@ export function FourSeasonsHomeClient() {
               { scaleX: 0, transformOrigin: "left center" },
               {
                 scaleX: 1,
-                duration: 0.95,
+                duration: 0.9,
                 ease: "power3.out",
                 scrollTrigger: {
                   trigger: panel,
-                  start: "top 78%",
+                  start: "top 80%",
                   once: true,
                 },
               }
@@ -152,22 +162,49 @@ export function FourSeasonsHomeClient() {
     };
   }, []);
 
+  const spawnRipple = (clientX: number, clientY: number, force = false) => {
+    if (activeStageIdx !== 0) return;
+    const now = performance.now();
+    if (!force && now - lastRippleRef.current < 340) return;
+    lastRippleRef.current = now;
+    const id = ++rippleIdRef.current;
+    setRipples((prev) => [...prev.slice(-6), { id, x: clientX, y: clientY }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 1700);
+  };
+
   const jumpToStage = (idx: number) => {
     const el = stageRefs.current[idx];
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const springEntry = OWNER_PROFILE.journalEntries[0];
-  const laterEntries = OWNER_PROFILE.journalEntries.slice(1); // Hạ, Thu, Đông
+  const [springEntry, summerEntry, autumnEntry, winterEntry] =
+    OWNER_PROFILE.journalEntries;
 
   return (
     <div className="relative w-full">
       {/* ================================================================= */}
       {/* CONTINUOUS 4-SEASON SCROLL CINEMA (XUÂN → HẠ → THU → ĐÔNG)        */}
-      {/* Opens PURELY in Mùa Xuân; scrolling smoothly morphs to Hạ/Thu/Đông*/}
       {/* ================================================================= */}
       <div
         ref={journeyRef}
+        onMouseMove={(e) => {
+          const w = Math.max(1, window.innerWidth);
+          const h = Math.max(1, window.innerHeight);
+          setPointer({
+            nx: e.clientX / w - 0.5,
+            ny: e.clientY / h - 0.5,
+            px: (e.clientX / w) * 100,
+            py: (e.clientY / h) * 100,
+          });
+          spawnRipple(e.clientX, e.clientY, false);
+        }}
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest("a, button")) {
+            spawnRipple(e.clientX, e.clientY, true);
+          }
+        }}
         className="relative w-full bg-[#0e161d] text-white"
       >
         {/* Sticky 100vh Full-Bleed Cross-Fading Makoto Shinkai Backdrop */}
@@ -179,12 +216,12 @@ export function FourSeasonsHomeClient() {
               <div
                 key={seasonId}
                 aria-hidden={!isCur}
-                className={`pointer-events-none absolute -inset-4 transition-all duration-[1100ms] ease-out ${
+                className={`pointer-events-none absolute -inset-4 transition-opacity duration-[1050ms] ease-out ${
                   isCur ? "opacity-100" : "opacity-0"
                 }`}
                 style={{
-                  transform: `translate3d(${heroParallax.x.toFixed(1)}px, ${heroParallax.y.toFixed(1)}px, 0) scale(${isCur ? 1.03 : 1.09})`,
-                  transition: "transform 600ms ease-out, opacity 1050ms ease-out",
+                  transform: `translate3d(${(pointer.nx * -16).toFixed(1)}px, ${(pointer.ny * -12).toFixed(1)}px, 0) scale(${isCur ? 1.03 : 1.09})`,
+                  transition: "transform 550ms ease-out, opacity 1050ms ease-out",
                 }}
               >
                 <Image
@@ -199,7 +236,7 @@ export function FourSeasonsHomeClient() {
             );
           })}
 
-          {/* Calibrated Cinema Scrim for effortless high-contrast typography in daylight & snow */}
+          {/* Calibrated Cinema Scrim */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(108deg,rgba(8,14,20,0.80)_0%,rgba(8,14,20,0.46)_54%,rgba(8,14,20,0.62)_100%)]"
@@ -209,19 +246,82 @@ export function FourSeasonsHomeClient() {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080e14]/82 via-transparent to-[#080e14]/45"
           />
 
-          {/* Top-Right Subtle Live Season Indicator (shows ONLY the current scrolled season) */}
+          {/* SEASON-SPECIFIC INTERACTIVE ATMOSPHERE OVERLAYS */}
+          {/* 1. Spring Interactive Pond Raindrop Ripples */}
+          {activeStageIdx === 0 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+              {ripples.map((rp) => (
+                <span
+                  key={rp.id}
+                  className="pond-ripple-ring absolute h-20 w-20 rounded-full border border-[#F8C4D4]/65"
+                  style={{ left: rp.x, top: rp.y }}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* 2. Summer Mouse-Tracking Volumetric Sunbeam Flare */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-1000 ${
+              activeStageIdx === 1 ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              background: `radial-gradient(520px circle at ${pointer.px.toFixed(1)}% ${pointer.py.toFixed(1)}%, rgba(255,232,168,0.28), rgba(140,210,255,0.10) 45%, transparent 72%)`,
+            }}
+          />
+
+          {/* 3. Autumn Warm Amber Sunset Glow */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-1000 ${
+              activeStageIdx === 2 ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              background: `radial-gradient(600px circle at ${(100 - pointer.px * 0.5).toFixed(1)}% 32%, rgba(235,125,52,0.24), transparent 68%)`,
+            }}
+          />
+
+          {/* 4. Winter Interactive Frost-Melt Glass Vignette (Cursor gently melts edge frost!) */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-1000 ${
+              activeStageIdx === 3 ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              boxShadow: "inset 0 0 110px rgba(210, 232, 255, 0.34)",
+              background: `radial-gradient(360px circle at ${pointer.px.toFixed(1)}% ${pointer.py.toFixed(1)}%, rgba(255,255,255,0.14), transparent 65%)`,
+            }}
+          />
+
+          {/* Giant Parallax Hollow Ghost Season Watermark behind content */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden select-none"
+          >
+            <span
+              className="font-poetic text-outline-ghost whitespace-nowrap text-[clamp(8rem,22vw,20rem)] font-semibold italic tracking-tight opacity-55 transition-all duration-700"
+              style={{
+                transform: `translate3d(${(pointer.nx * 36).toFixed(1)}px, ${(pointer.ny * 18).toFixed(1)}px, 0)`,
+              }}
+            >
+              {activeMeta.nameVi}
+            </span>
+          </div>
+
+          {/* Top-Right Live Scramble Season Telemetry */}
           <div className="pointer-events-none absolute top-6 right-5 z-20 hidden items-center gap-3 rounded-full border border-white/25 bg-black/32 px-4 py-1.5 backdrop-blur-md sm:right-10 sm:flex">
             <span
               className="h-2 w-2 rounded-full transition-colors duration-500"
               style={{ backgroundColor: activeTheme.accentHex }}
             />
-            <span className="font-telemetry text-[10px] text-white/95">
-              {activeMeta.roman} / IV · {activeTheme.labelVi} ·{" "}
-              {activeTheme.temperatureLabel}
-            </span>
+            <ScrambleTelemetry
+              text={`${activeMeta.roman} / IV · ${activeTheme.labelVi} · ${activeTheme.temperatureLabel}`}
+              className="text-[10px] text-white/95"
+            />
           </div>
 
-          {/* Right-Edge Minimal Hairline Scroll Rail (4 subtle ticks — clickable, zero bulky cards) */}
+          {/* Right-Edge Minimal Hairline Scroll Rail */}
           <aside
             aria-label="Tiến độ 4 mùa"
             className="pointer-events-auto absolute top-1/2 right-5 z-30 hidden -translate-y-1/2 flex-col items-end gap-5 sm:right-8 lg:flex"
@@ -257,19 +357,11 @@ export function FourSeasonsHomeClient() {
           </aside>
         </div>
 
-        {/* Scrolling Foreground Narrative Layers overlapping the Sticky 4-Season Backdrop */}
-        <div
-          onMouseMove={(e) => {
-            const nx = e.clientX / Math.max(1, window.innerWidth) - 0.5;
-            const ny = e.clientY / Math.max(1, window.innerHeight) - 0.5;
-            setHeroParallax({ x: nx * -14, y: ny * -10 });
-          }}
-          className="relative z-30 -mt-[100vh]"
-        >
-          {/* =============================================================== */}
-          {/* STAGE I (OPENING): PURE MÙA XUÂN — HERO + CHƯƠNG 01             */}
-          {/* Zero 4-season selector grid! Pure serene Spring Rain opening.   */}
-          {/* =============================================================== */}
+        {/* =============================================================== */}
+        {/* FOREGROUND 4-SEASON CHAPTERS (EACH WITH UNIQUE TYPOGRAPHY!)     */}
+        {/* =============================================================== */}
+        <div className="relative z-30 -mt-[100vh]">
+          {/* STAGE I · XUÂN — Fraunces Silk Mask + Cormorant Poetic Quote + Pond Ripples */}
           <section
             id={springEntry.id}
             ref={(el) => {
@@ -277,7 +369,6 @@ export function FourSeasonsHomeClient() {
             }}
             className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-between px-5 pt-6 pb-28 sm:px-10 sm:pt-8"
           >
-            {/* Top Editorial Masthead */}
             <header className="flex items-center gap-3">
               <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/55 bg-white p-[1px] shadow-md">
                 <Image
@@ -298,10 +389,8 @@ export function FourSeasonsHomeClient() {
               </div>
             </header>
 
-            {/* Opening Spring Composition: Left Identity + Subtle Right Chapter 01 Note */}
             <div className="my-auto grid grid-cols-1 items-end gap-10 py-12 lg:grid-cols-12 lg:items-center lg:pr-20">
               <div className="lg:col-span-7">
-                {/* Portrait + Student Info */}
                 <div className="mb-6 flex items-center gap-4">
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/85 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:h-24 sm:w-24">
                     <Image
@@ -317,24 +406,24 @@ export function FourSeasonsHomeClient() {
                     <span className="font-telemetry block text-[10px] text-[#F8C4D4]">
                       MÙA I · XUÂN KHỞI NGUYÊN · 18°C
                     </span>
-                    <span className="font-display mt-1 block text-lg italic text-white/95 sm:text-xl">
+                    <span className="font-poetic mt-1 block text-2xl italic text-white/95 sm:text-[26px]">
                       {OWNER_PROFILE.major} · MSSV {OWNER_PROFILE.studentId}
                     </span>
                   </div>
                 </div>
 
-                <WindBreathHeading
+                <KineticMaskHeading
                   as="h1"
-                  className="text-[clamp(2.6rem,5.8vw,5.1rem)] font-medium leading-[1.06] tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.4)]"
-                >
-                  {OWNER_PROFILE.fullName}
-                </WindBreathHeading>
+                  text={OWNER_PROFILE.fullName}
+                  scrollTriggered={false}
+                  className="font-display text-[clamp(2.6rem,5.8vw,5.1rem)] font-medium leading-[1.06] tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.4)]"
+                />
 
-                <p className="font-display mt-5 max-w-[34ch] text-[clamp(1.2rem,2.1vw,1.72rem)] italic leading-[1.45] text-white/94">
+                <p className="font-poetic mt-5 max-w-[34ch] text-[clamp(1.4rem,2.4vw,2rem)] italic leading-[1.38] text-[#FFE8F0]">
                   {OWNER_PROFILE.quote}
                 </p>
 
-                <p className="mt-4 max-w-xl text-[15.5px] leading-[1.82] text-white/82">
+                <p className="mt-4 max-w-xl text-[15.5px] leading-[1.82] text-white/84">
                   {springEntry.body}
                 </p>
 
@@ -353,23 +442,23 @@ export function FourSeasonsHomeClient() {
                     className="season-focus font-telemetry text-[10.5px] text-white/90 transition-colors hover:text-white"
                   >
                     <HandDrawnInkText accentColor="#ffffff">
-                      Mở Hành lang 07 Dự án →
+                      Mở Sân khấu Thẻ 3D (07 Dự án) →
                     </HandDrawnInkText>
                   </WeatherLink>
                 </div>
               </div>
 
-              {/* Right Subtle Editorial Stamp for Season I (Spring only — clean, poetic) */}
+              {/* Right Spring Editorial Stamp */}
               <div className="hidden lg:col-span-5 lg:flex lg:justify-end">
-                <div className="max-w-xs border-l border-white/25 pl-6 text-left">
+                <div className="max-w-xs border-l border-[#F8C4D4]/45 pl-6 text-left">
                   <span className="font-telemetry block text-[9.5px] text-[#F8C4D4]">
                     {springEntry.stampCode}
                   </span>
-                  <h2 className="font-display mt-2 text-2xl font-medium leading-snug text-white">
+                  <h2 className="font-poetic mt-2 text-3xl font-medium italic leading-snug text-white">
                     {springEntry.heading}
                   </h2>
-                  <p className="font-display mt-3 text-[15px] italic text-white/75">
-                    “{SEASON_THEMES["spring-rain"].poeticLine}”
+                  <p className="mt-3 text-[13.5px] leading-relaxed text-white/76">
+                    Rê hoặc bấm nhẹ lên mặt hồ mưa để gợn sóng xuân — rồi cuộn xuống đón nắng Hạ.
                   </p>
                   <span className="font-telemetry mt-5 block text-[9px] text-white/60">
                     {springEntry.coordinates} · {springEntry.temperature}
@@ -378,98 +467,181 @@ export function FourSeasonsHomeClient() {
               </div>
             </div>
 
-            {/* Quiet Bottom Scroll Cue */}
             <div className="flex items-center justify-between border-t border-white/15 pt-4 font-telemetry text-[9.5px] text-white/65">
-              <span>01 / 04 · MÙA XUÂN</span>
+              <span>01 / 04 · MÙA XUÂN · CHẠM HỒ ĐỂ TẠO GỢN SÓNG</span>
               <span>CUỘN XUỐNG ĐỂ SANG MÙA HẠ ↓</span>
             </div>
           </section>
 
-          {/* =============================================================== */}
-          {/* STAGES II → III → IV: VUỐT DẦN SANG HẠ · THU · ĐÔNG             */}
-          {/* Each season occupies its own full-height cinema scene!          */}
-          {/* =============================================================== */}
-          {laterEntries.map((entry, offsetIdx) => {
-            const stageIdx = offsetIdx + 1; // 1 = Hạ, 2 = Thu, 3 = Đông
-            const st = SEASON_THEMES[entry.seasonId];
-            const meta = FOUR_CURTAIN_SEASONS[stageIdx];
-            const nextMeta = FOUR_CURTAIN_SEASONS[stageIdx + 1];
-            const isRightAligned = stageIdx % 2 === 1;
+          {/* STAGE II · HẠ — Architectural Space Grotesk Sunbeam Shimmer + Hollow Numeral 02 */}
+          <section
+            id={summerEntry.id}
+            ref={(el) => {
+              stageRefs.current[1] = el;
+            }}
+            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 py-24 sm:px-10 lg:pr-24"
+          >
+            <div data-chapter-reveal className="max-w-2xl lg:ml-auto">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <span className="font-telemetry block text-[10.5px] font-semibold tracking-[0.22em] text-[#FFE5A3]">
+                    MÙA II · HẠ RỰC RỠ · 31°C
+                  </span>
+                  <span className="font-telemetry mt-1 block text-[9.5px] text-white/70">
+                    {summerEntry.topic} · {SEASON_THEMES["summer-clouds"].windLabel}
+                  </span>
+                </div>
+                <span className="font-arch text-outline-ghost text-[clamp(3.8rem,7vw,6.4rem)] font-bold leading-none">
+                  02
+                </span>
+              </div>
 
-            return (
-              <section
-                id={entry.id}
-                key={entry.id}
-                ref={(el) => {
-                  stageRefs.current[stageIdx] = el;
-                }}
-                className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 py-24 sm:px-10 lg:pr-24"
+              <div
+                data-chapter-rule
+                className="my-5 h-[2px] w-full bg-gradient-to-r from-[#FFE5A3] via-white/40 to-transparent"
+              />
+
+              <SunbeamShimmerHeading
+                as="h2"
+                className="text-[clamp(2.1rem,4.2vw,3.5rem)] font-bold leading-[1.12]"
               >
-                <div
-                  data-chapter-reveal
-                  className={`max-w-2xl ${isRightAligned ? "lg:ml-auto" : ""}`}
+                {summerEntry.heading}
+              </SunbeamShimmerHeading>
+
+              <p className="font-poetic mt-4 text-[clamp(1.3rem,2vw,1.65rem)] italic text-[#FFF1C9]">
+                “{SEASON_THEMES["summer-clouds"].poeticLine}”
+              </p>
+
+              <p className="mt-6 border-l-2 border-[#FFE5A3]/75 bg-black/28 py-5 pr-6 pl-6 text-[16px] leading-[1.88] text-white/94 backdrop-blur-md">
+                {summerEntry.body}
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 font-telemetry text-[9.5px] text-white/80">
+                <span>
+                  {summerEntry.coordinates} · {summerEntry.temperature}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => jumpToStage(2)}
+                  className="season-focus inline-flex items-center gap-2 rounded-full border border-[#FFE5A3]/50 bg-black/28 px-4 py-2 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
                 >
-                  {/* Oversized Watermark Season Numeral & Name */}
-                  <div className="flex items-baseline gap-4">
-                    <span className="font-display text-[clamp(3.2rem,6vw,5.4rem)] font-light leading-none text-white/25">
-                      0{stageIdx + 1}
-                    </span>
-                    <div>
-                      <span className="font-telemetry block text-[10.5px] font-semibold tracking-[0.2em] text-white/90">
-                        MÙA {meta.roman} · {meta.nameVi} · {st.temperatureLabel}
-                      </span>
-                      <span className="font-telemetry mt-0.5 block text-[9.5px] text-white/65">
-                        {entry.topic} · {st.windLabel}
-                      </span>
-                    </div>
-                  </div>
+                  <span>Tiếp tục sang Mùa THU ↓</span>
+                </button>
+              </div>
+            </div>
+          </section>
 
-                  {/* Animated Seasonal Hairline Rule */}
-                  <div
-                    data-chapter-rule
-                    className="my-6 h-[1.5px] w-full bg-gradient-to-r from-white/80 via-white/35 to-transparent"
-                  />
+          {/* STAGE III · THU — Asymmetric Magazine Pull-Quote + Cormorant Garamond Italic Letterpress */}
+          <section
+            id={autumnEntry.id}
+            ref={(el) => {
+              stageRefs.current[2] = el;
+            }}
+            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 py-24 sm:px-10 lg:pr-24"
+          >
+            <div
+              data-chapter-reveal
+              className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12"
+            >
+              <div className="lg:col-span-7">
+                <span className="font-telemetry block text-[10.5px] font-semibold tracking-[0.22em] text-[#F6B483]">
+                  03 · MÙA THU HOÀNG HÔN · 19°C
+                </span>
 
-                  <WindBreathHeading
-                    as="h2"
-                    className="text-[clamp(2rem,4vw,3.35rem)] font-medium leading-[1.15] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.35)]"
-                  >
-                    {entry.heading}
-                  </WindBreathHeading>
+                <PoeticInkHeading
+                  as="h2"
+                  className="mt-3 text-[clamp(2.4rem,4.8vw,4.1rem)] font-medium leading-[1.08] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.4)]"
+                >
+                  {autumnEntry.heading}
+                </PoeticInkHeading>
 
-                  <p className="font-display mt-4 text-[clamp(1.1rem,1.8vw,1.4rem)] italic text-white/88">
-                    “{st.poeticLine}”
+                <div
+                  data-chapter-rule
+                  className="my-6 h-[1.5px] w-48 bg-gradient-to-r from-[#F6B483] to-transparent"
+                />
+
+                <p className="font-display text-[17px] italic text-[#F8CFB0]">
+                  “{SEASON_THEMES["autumn-gold"].poeticLine}”
+                </p>
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl border border-[#F6B483]/30 bg-[#1B100B]/58 p-7 backdrop-blur-md">
+                  <span className="font-telemetry block text-[9.5px] text-[#F6B483]">
+                    {autumnEntry.topic} · {autumnEntry.temperature}
+                  </span>
+                  <p className="mt-4 text-[15.5px] leading-[1.9] text-[#FAF0E6]">
+                    {autumnEntry.body}
                   </p>
-
-                  <p className="mt-6 rounded-2xl border border-white/15 bg-black/28 p-6 text-[16px] leading-[1.88] text-white/92 backdrop-blur-md sm:p-7">
-                    {entry.body}
-                  </p>
-
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 font-telemetry text-[9.5px] text-white/75">
-                    <span>
-                      {entry.coordinates} · {entry.temperature}
+                  <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-4">
+                    <span className="font-telemetry text-[9px] text-white/65">
+                      {autumnEntry.coordinates}
                     </span>
-                    {nextMeta ? (
-                      <button
-                        type="button"
-                        onClick={() => jumpToStage(stageIdx + 1)}
-                        className="season-focus inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-                      >
-                        <span>Tiếp tục sang Mùa {nextMeta.nameVi} ↓</span>
-                      </button>
-                    ) : (
-                      <a
-                        href="#du-an-bon-mua"
-                        className="season-focus inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 font-semibold text-[#111922] transition-transform hover:scale-[1.03]"
-                      >
-                        <span>Xem 07 Dự Án Thực Hành ↓</span>
-                      </a>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => jumpToStage(3)}
+                      className="season-focus font-telemetry text-[9.5px] text-[#F6B483] transition-colors hover:text-white"
+                    >
+                      <HandDrawnInkText accentColor="#F6B483">
+                        Bước vào Mùa ĐÔNG ↓
+                      </HandDrawnInkText>
+                    </button>
                   </div>
                 </div>
-              </section>
-            );
-          })}
+              </div>
+            </div>
+          </section>
+
+          {/* STAGE IV · ĐÔNG — Interactive Frost-Melt Glass + Glacial Frost Crystal Typography */}
+          <section
+            id={winterEntry.id}
+            ref={(el) => {
+              stageRefs.current[3] = el;
+            }}
+            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 py-24 sm:px-10 lg:pr-24"
+          >
+            <div data-chapter-reveal className="mx-auto max-w-3xl text-center">
+              <span className="font-telemetry inline-flex items-center gap-2 rounded-full border border-[#BFE0FF]/35 bg-[#0D1A2B]/45 px-4 py-1 text-[10px] text-[#D4ECFF] backdrop-blur-md">
+                04 / 04 · MÙA ĐÔNG TĨNH TẠI · -2°C
+              </span>
+
+              <FrostCrystalHeading
+                as="h2"
+                className="mt-5 text-[clamp(2.2rem,4.4vw,3.75rem)] font-medium leading-[1.12]"
+              >
+                {winterEntry.heading}
+              </FrostCrystalHeading>
+
+              <p className="font-poetic mt-4 text-[clamp(1.25rem,2.1vw,1.7rem)] italic text-[#DCEEFF]">
+                “{SEASON_THEMES["winter-snow"].poeticLine}”
+              </p>
+
+              <div
+                data-chapter-rule
+                className="mx-auto my-6 h-[1px] w-40 bg-gradient-to-r from-transparent via-[#CBE4FF] to-transparent"
+              />
+
+              <p className="mx-auto max-w-2xl rounded-2xl border border-[#CBE4FF]/25 bg-[#0B1624]/45 p-7 text-left text-[16px] leading-[1.9] text-[#EDF5FC] backdrop-blur-md sm:text-center">
+                {winterEntry.body}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <a
+                  href="#du-an-bon-mua"
+                  className="season-focus inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-telemetry text-[10.5px] font-semibold text-[#111922] shadow-xl transition-transform hover:scale-[1.03]"
+                >
+                  <span>Xem 07 Dự Án Thực Hành ↓</span>
+                </a>
+                <WeatherLink
+                  href="/projects"
+                  targetSeason="winter-snow"
+                  className="season-focus inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 font-telemetry text-[10.5px] text-white backdrop-blur-md transition-colors hover:bg-white/20"
+                >
+                  <span>Mở Sân khấu Thẻ 3D →</span>
+                </WeatherLink>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -478,7 +650,6 @@ export function FourSeasonsHomeClient() {
       {/* ================================================================= */}
       <section
         id="du-an-bon-mua"
-        ref={showcaseRef}
         className="journal-grid-bg relative z-30 w-full bg-[#F6F2EC] px-5 pt-24 pb-36 text-[#1E2421] sm:px-10"
       >
         <div className="mx-auto max-w-[1260px]">
@@ -500,7 +671,7 @@ export function FourSeasonsHomeClient() {
               targetSeason="spring-rain"
               className="season-focus rounded-full bg-[#1E2421] px-6 py-3 font-telemetry text-[10.5px] text-[#F6F2EC] transition-transform duration-300 hover:scale-[1.03]"
             >
-              Mở Hành lang Cuộn Ngang →
+              Mở Sân khấu Thẻ 3D →
             </WeatherLink>
           </div>
 
@@ -543,7 +714,6 @@ export function FourSeasonsHomeClient() {
               );
             })}
 
-            {/* 8th Slot: Gateway to Dawn Reflection */}
             <WeatherLink
               href="/reflection"
               targetSeason="dawn-rainbow"

@@ -64,7 +64,8 @@ export const OWNER_PROFILE: OwnerProfile = {
   major: "Quốc tế học",
   university: "Trường Đại học Khoa học Xã hội và Nhân văn – ĐHQGHN",
   universityShort: "VNU-USSH · Quốc tế học",
-  quote: "“AI là công cụ, sáng tạo là dấu ấn của riêng tôi.”",
+  quote:
+    "“Đi qua bốn mùa tri thức, mở rộng góc nhìn ra thế giới và giữ trọn bản sắc riêng mình.”",
   avatarImage: withBasePath("/images/avatar.jpg"),
   favoriteSeason: "spring-rain",
   journalEntries: [
@@ -279,11 +280,11 @@ export const REFLECTION_CONTENT: ReflectionContent = {
   summaryJourney:
     "Đi qua 07 khung cửa sổ thời tiết của học phần Nhập môn Công nghệ số và Ứng dụng Trí tuệ nhân tạo, mình đã hoàn thiện một vòng tròn kỹ năng toàn diện: từ 18 bước quản trị tệp tin cơ bản trong cơn mưa xuân đầu mùa, khảo cứu học thuật chuyên ngành Quốc tế học về Ngoại giao cây tre Việt Nam giữa nắng hạ rực rỡ, rèn luyện kỹ năng viết Prompt 3 cấp độ qua chiều giông hạ, điều phối Nhóm 16 và sáng tạo bài thuyết trình Marketing giữa sắc thu, đến thiết lập 5 nguyên tắc đạo đức học thuật trong tuyết đông và phản biện diễn ngôn báo chí dưới đêm cực quang.",
   coreInsight:
-    "Điều giá trị nhất mình rút ra sau toàn bộ học phần đúng như câu tâm niệm ban đầu: “AI là công cụ, sáng tạo là dấu ấn của riêng tôi.” Khi hiểu rõ bản chất mô hình ngôn ngữ, biết đặt câu hỏi có cấu trúc, kiểm chứng đa nguồn và khai báo minh bạch, công nghệ số không làm mờ đi cá tính mà trái lại giúp nâng tầm tư duy phản biện và khả năng diễn đạt của người học.",
+    "Điều giá trị nhất mình rút ra sau toàn bộ học phần gói gọn trong tâm niệm: “Đi qua bốn mùa tri thức, mở rộng góc nhìn ra thế giới và giữ trọn bản sắc riêng mình.” Khi hiểu rõ bản chất mô hình ngôn ngữ, biết đặt câu hỏi có cấu trúc, kiểm chứng đa nguồn và khai báo minh bạch, công nghệ số không làm mờ đi cá tính mà trái lại giúp nâng tầm tư duy phản biện và khả năng diễn đạt của người học.",
   futureDirection:
     "Đón ánh bình minh sau bão cho những học kỳ phía trước tại Khoa Quốc tế học (VNU-USSH), mình sẽ tiếp tục kết hợp nền tảng công nghệ số, năng lực ngoại ngữ và tư duy phân tích đa chiều để đào sâu nghiên cứu quan hệ quốc tế, giao lưu văn hóa và tự tin bước vào môi trường làm việc toàn cầu.",
   closingQuote:
-    "“AI là công cụ, sáng tạo là dấu ấn của riêng tôi — đi qua bốn mùa thử nghiệm để bước ra ánh bình minh với góc nhìn rộng mở hơn với thế giới.”",
+    "“Đi qua bốn mùa tri thức, lắng nghe thế giới bằng tư duy mở và viết tiếp hành trình bằng bản sắc riêng của chính mình.”",
   driveFolderUrl:
     "https://drive.google.com/drive/folders/1GuTmkbr1tJi1cJ_8YmMJKlYEFPGAFoCB",
   seasonRecaps: [

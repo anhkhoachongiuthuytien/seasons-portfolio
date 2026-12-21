@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Lexend } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Fraunces,
+  IBM_Plex_Mono,
+  Lexend,
+  Space_Grotesk,
+} from "next/font/google";
 import { WeatherShell } from "@/components/weather/WeatherShell";
 import "./globals.css";
 
@@ -7,6 +13,21 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin", "vietnamese"],
   axes: ["SOFT", "WONK", "opsz"],
+  display: "swap",
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -38,7 +59,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${fraunces.variable} ${lexend.variable} ${ibmPlexMono.variable}`}
+      className={`${fraunces.variable} ${cormorant.variable} ${spaceGrotesk.variable} ${lexend.variable} ${ibmPlexMono.variable}`}
     >
       <body className="antialiased">
         <WeatherShell>{children}</WeatherShell>

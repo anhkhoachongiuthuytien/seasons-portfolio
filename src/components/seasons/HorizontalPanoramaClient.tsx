@@ -6,22 +6,30 @@ import { PROJECTS } from "@/data/portfolio";
 import { SEASON_THEMES } from "@/data/seasons";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
-import { WindBreathHeading } from "@/components/weather/WeatherTypography";
+import {
+  ScrambleTelemetry,
+  SunbeamShimmerHeading,
+} from "@/components/weather/WeatherTypography";
 
 /**
  * `/projects` — Interactive 3D Perspective Card Deck (Coverflow) + 1-Click Grid Mode
- * Floats over a full-bleed cross-fading Makoto Shinkai seasonal backdrop with live 3D WebGL weather!
+ * Signature page FX:
+ * - Giant hollow architectural season watermark gliding behind the 3D card fan
+ * - Live meteorological ScrambleTelemetry decoding each season's data on switch
+ * - Real-time 3D specular foil glare + tilt when hovering the centered card
+ * - Debounced wheel/trackpad flick + Arrow keys + Touch swipe support
  */
 export function HorizontalPanoramaClient() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState<"deck" | "grid">("deck");
+  const [cardTilt, setCardTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
   const touchStartX = useRef<number | null>(null);
+  const lastWheelRef = useRef(0);
   const setWeather = useWeatherStore((s) => s.setWeather);
 
   const activeProject = PROJECTS[activeIndex];
   const activeTheme = SEASON_THEMES[activeProject.seasonId];
 
-  // Sync live 3D WebGL Weather Engine & HorizonWeatherBar with centered project card
   useEffect(() => {
     setWeather({
       activeSeason: activeProject.seasonId,
@@ -30,7 +38,6 @@ export function HorizontalPanoramaClient() {
     });
   }, [activeIndex, activeProject.seasonId, setWeather]);
 
-  // Keyboard ArrowLeft / ArrowRight navigation in 3D Card Deck mode
   useEffect(() => {
     if (viewMode !== "deck") return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -49,7 +56,20 @@ export function HorizontalPanoramaClient() {
   const goNext = () => setActiveIndex((i) => (i + 1) % PROJECTS.length);
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#0e161d] text-white">
+    <div
+      onWheel={(e) => {
+        if (viewMode !== "deck") return;
+        const now = performance.now();
+        if (now - lastWheelRef.current < 420) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) > 28) {
+          lastWheelRef.current = now;
+          if (delta > 0) goNext();
+          else goPrev();
+        }
+      }}
+      className="relative min-h-screen w-full overflow-x-clip bg-[#0e161d] text-white"
+    >
       {/* Full-Bleed Cross-Fading Makoto Shinkai Seasonal Landscape Backdrop */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         {PROJECTS.map((proj, idx) => {
@@ -75,16 +95,28 @@ export function HorizontalPanoramaClient() {
           );
         })}
 
-        {/* Cinema Letterbox Scrim */}
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,14,20,0.68)_0%,rgba(8,14,20,0.46)_48%,rgba(8,14,20,0.82)_100%)]"
         />
+
+        {/* Giant Outlined Architectural Watermark gliding behind the 3D Card Fan */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 flex items-center justify-center overflow-hidden select-none"
+        >
+          <span
+            key={activeProject.slug}
+            className="font-arch text-outline-ghost whitespace-nowrap text-[clamp(5rem,15vw,14rem)] font-bold uppercase tracking-tight opacity-60 transition-all duration-700"
+          >
+            {activeTheme.labelVi}
+          </span>
+        </div>
       </div>
 
       {/* Foreground Interactive Stage */}
       <div className="relative z-30 mx-auto flex min-h-screen w-full max-w-[1380px] flex-col justify-between px-4 pt-7 pb-28 sm:px-10 sm:pt-9">
-        {/* Top Editorial Header + View Mode Toggle */}
+        {/* Top Architectural Header + View Mode Toggle */}
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <div className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-black/32 px-3.5 py-1 backdrop-blur-md">
@@ -92,21 +124,20 @@ export function HorizontalPanoramaClient() {
                 className="h-2 w-2 rounded-full transition-colors duration-500"
                 style={{ backgroundColor: activeTheme.accentHex }}
               />
-              <span className="font-telemetry text-[9.5px] text-white/95">
-                {activeProject.code} · {activeTheme.labelVi} ·{" "}
-                {activeTheme.temperatureLabel} · {activeTheme.windLabel}
-              </span>
+              <ScrambleTelemetry
+                text={`${activeProject.code} · ${activeTheme.labelVi} · ${activeTheme.temperatureLabel} · ${activeTheme.windLabel}`}
+                className="text-[9.5px] text-white/95"
+              />
             </div>
 
-            <WindBreathHeading
+            <SunbeamShimmerHeading
               as="h1"
-              className="mt-3 text-[clamp(1.9rem,3.6vw,3rem)] font-medium text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.4)]"
+              className="mt-3 text-[clamp(1.9rem,3.6vw,3rem)] font-bold drop-shadow-[0_6px_24px_rgba(0,0,0,0.4)]"
             >
               Hành trình 07 Dự Án qua Bốn Mùa
-            </WindBreathHeading>
+            </SunbeamShimmerHeading>
           </div>
 
-          {/* 2-Mode Switcher: 3D Card Deck <-> Grid */}
           <div className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/35 p-1 backdrop-blur-md">
             <button
               type="button"
@@ -134,9 +165,6 @@ export function HorizontalPanoramaClient() {
         </header>
 
         {viewMode === "deck" ? (
-          /* =============================================================== */
-          /* MODE 1: 3D PERSPECTIVE CARD DECK (COVERFLOW)                    */
-          /* =============================================================== */
           <div
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -151,10 +179,9 @@ export function HorizontalPanoramaClient() {
             }}
             className="my-auto flex flex-col items-center py-6"
           >
-            {/* 3D Fanned Card Stage */}
+            {/* 3D Fanned Card Stage with Specular Hover Tilt on Centered Card */}
             <div className="relative flex h-[450px] w-full items-center justify-center sm:h-[500px]">
               {PROJECTS.map((proj, idx) => {
-                // Circular signed distance (-3..+3)
                 let offset = idx - activeIndex;
                 if (offset > Math.floor(PROJECTS.length / 2))
                   offset -= PROJECTS.length;
@@ -168,7 +195,8 @@ export function HorizontalPanoramaClient() {
 
                 const translateX = offset * 285;
                 const translateZ = -absOff * 130;
-                const rotateY = offset * -22;
+                const rotateY = offset * -22 + (isCenter ? cardTilt.ry : 0);
+                const rotateX = isCenter ? cardTilt.rx : 0;
                 const scale = isCenter ? 1 : absOff === 1 ? 0.84 : 0.68;
                 const opacity = isCenter
                   ? 1
@@ -182,7 +210,27 @@ export function HorizontalPanoramaClient() {
                   <div
                     key={proj.slug}
                     onClick={() => !isCenter && setActiveIndex(idx)}
-                    className={`absolute w-[88vw] max-w-[465px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    onMouseMove={(e) => {
+                      if (!isCenter) return;
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const px = (e.clientX - r.left) / Math.max(1, r.width);
+                      const py = (e.clientY - r.top) / Math.max(1, r.height);
+                      setCardTilt({
+                        rx: (0.5 - py) * 9,
+                        ry: (px - 0.5) * 10,
+                        gx: px * 100,
+                        gy: py * 100,
+                        active: true,
+                      });
+                    }}
+                    onMouseLeave={() => {
+                      if (isCenter) {
+                        setCardTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+                      }
+                    }}
+                    className={`absolute w-[88vw] max-w-[465px] transition-all ${
+                      isCenter && cardTilt.active ? "duration-150" : "duration-700"
+                    } ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isCenter
                         ? "z-30"
                         : absOff === 1
@@ -190,7 +238,7 @@ export function HorizontalPanoramaClient() {
                         : "z-10 cursor-pointer"
                     } ${visible ? "pointer-events-auto" : "pointer-events-none"}`}
                     style={{
-                      transform: `perspective(1200px) translate3d(${translateX}px, ${absOff * 10}px, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                      transform: `perspective(1200px) translate3d(${translateX}px, ${absOff * 10}px, ${translateZ}px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(${scale})`,
                       opacity,
                     }}
                   >
@@ -214,7 +262,18 @@ export function HorizontalPanoramaClient() {
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070d14]/94 via-[#070d14]/45 to-[#070d14]/30"
                       />
 
-                      {/* Subtle Season Glass FX on Centered Card */}
+                      {/* Specular Glass Glare Following Cursor on Centered Card */}
+                      {isCenter && (
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                          style={{
+                            opacity: cardTilt.active ? 0.85 : 0,
+                            background: `radial-gradient(360px circle at ${cardTilt.gx}% ${cardTilt.gy}%, rgba(255,255,255,0.22), transparent 60%)`,
+                          }}
+                        />
+                      )}
+
                       {isCenter && st.fx.wetLens > 0.35 && (
                         <div
                           aria-hidden="true"
@@ -293,7 +352,7 @@ export function HorizontalPanoramaClient() {
               })}
             </div>
 
-            {/* Bottom Controls: Prev / Next + 07 Season Index Pills */}
+            {/* Bottom Controls */}
             <div className="mt-6 flex w-full flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <button
@@ -313,7 +372,7 @@ export function HorizontalPanoramaClient() {
                   →
                 </button>
                 <span className="font-telemetry ml-2 hidden text-[9.5px] text-white/70 sm:inline">
-                  Dùng phím ← / → hoặc bấm thẻ hai bên
+                  Lăn chuột · Phím ← / → · Hoặc bấm thẻ hai bên
                 </span>
               </div>
 
@@ -346,9 +405,6 @@ export function HorizontalPanoramaClient() {
             </div>
           </div>
         ) : (
-          /* =============================================================== */
-          /* MODE 2: CLEAN 07-PROJECT SEASONAL GRID                          */
-          /* =============================================================== */
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {PROJECTS.map((proj) => {
               const st = SEASON_THEMES[proj.seasonId];

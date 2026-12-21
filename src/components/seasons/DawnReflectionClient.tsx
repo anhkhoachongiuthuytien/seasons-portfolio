@@ -10,8 +10,10 @@ import { withBasePath } from "@/lib/assetPath";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
 import {
-  CondensationReveal,
   HandDrawnInkText,
+  PoeticInkHeading,
+  ScrambleTelemetry,
+  SunbeamShimmerHeading,
   WindBreathHeading,
 } from "@/components/weather/WeatherTypography";
 
@@ -26,17 +28,34 @@ const SEASON_REC_LINKS: Record<string, string> = {
   "aurora-night": "/projects/du-an-7",
 };
 
+interface DawnWisp {
+  x: number;
+  y: number;
+  vy: number;
+  vx: number;
+  size: number;
+  phase: number;
+  alpha: number;
+  color: string;
+}
+
 /**
  * `/reflection` — Cinematic 4-Act Dawn Finale (`Bình Minh Sau Bão`):
- * - Act 1 (90vh): Full-bleed mouse-parallax Golden Hour Rainbow Horizon Hero.
- * - Act 2: Interactive 4-Season Visual Window Gallery (tall painterly expanding panels, NOT boring boxes!).
- * - Act 3: Sticky Editorial Reflection Manifesto + 3 ScrollTrigger Chapters.
- * - Act 4: Full-Bleed Sunset-to-Dawn Closing Postcard Horizon.
+ * Signature FX unique to this page:
+ * - Interactive Dawn Sky Canvas: click anywhere to release glowing golden light-petals rising skyward
+ *   and cycle through the 07 core lessons learned across B1 → B7!
+ * - Mouse-bending prismatic rainbow arc across the golden-hour clouds
+ * - High-contrast Cormorant Garamond Italic calligraphy paired with hollow Space Grotesk chapter numerals
  */
 export function DawnReflectionClient() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [focusedSeason, setFocusedSeason] = useState<SeasonId>("dawn-rainbow");
+  const [lessonIdx, setLessonIdx] = useState(0);
+  const [releasedWisps, setReleasedWisps] = useState(7);
+
   const bodyRef = useRef<HTMLDivElement | null>(null);
+  const skyCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const wispsRef = useRef<DawnWisp[]>([]);
   const setWeather = useWeatherStore((s) => s.setWeather);
   const dawnTheme = SEASON_THEMES["dawn-rainbow"];
 
@@ -47,6 +66,80 @@ export function DawnReflectionClient() {
       seasonProgress: 1,
     });
   }, [focusedSeason, setWeather]);
+
+  // Interactive Golden Light-Petal Sky Canvas in Act 1
+  useEffect(() => {
+    const canvas = skyCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(r.width * dpr));
+      canvas.height = Math.max(1, Math.floor(r.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const r0 = canvas.getBoundingClientRect();
+    const colors = ["#FFE4A3", "#FFD1DC", "#FFF6DB", "#BFE6FF"];
+    const list: DawnWisp[] = [];
+    for (let i = 0; i < 20; i++) {
+      list.push({
+        x: Math.random() * (r0.width || 1200),
+        y: Math.random() * (r0.height || 680),
+        vy: 14 + Math.random() * 20,
+        vx: (Math.random() - 0.5) * 10,
+        size: 3.5 + Math.random() * 4.5,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.45 + Math.random() * 0.45,
+        color: colors[i % colors.length],
+      });
+    }
+    wispsRef.current = list;
+
+    let rafId = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      rafId = window.requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      ctx.clearRect(0, 0, w, h);
+
+      const items = wispsRef.current;
+      for (let i = 0; i < items.length; i++) {
+        const p = items[i];
+        p.y -= p.vy * dt;
+        p.x += (p.vx + Math.sin(now * 0.0014 + p.phase) * 14) * dt;
+        if (p.y < -20) {
+          p.y = h + 16;
+          p.x = Math.random() * w;
+        }
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 3.2);
+        grad.addColorStop(0, p.color);
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -62,14 +155,14 @@ export function DawnReflectionClient() {
       blocks?.forEach((el, idx) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 46 },
+          { opacity: 0.2, y: 40 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            delay: idx * 0.06,
+            duration: 0.82,
+            delay: idx * 0.05,
             ease: "power3.out",
-            clearProps: "transform",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
               start: "top 86%",
@@ -93,15 +186,49 @@ export function DawnReflectionClient() {
     });
   };
 
+  const releaseGoldenPetals = (clientX?: number, clientY?: number) => {
+    const canvas = skyCanvasRef.current;
+    if (canvas) {
+      const r = canvas.getBoundingClientRect();
+      const bx = clientX !== undefined ? clientX - r.left : r.width * 0.5;
+      const by = clientY !== undefined ? clientY - r.top : r.height * 0.65;
+      const colors = ["#FFE4A3", "#FFD1DC", "#FFF6DB", "#BFE6FF"];
+      for (let i = 0; i < 6; i++) {
+        wispsRef.current.push({
+          x: bx + (Math.random() - 0.5) * 34,
+          y: by + (Math.random() - 0.5) * 20,
+          vy: 26 + Math.random() * 26,
+          vx: (Math.random() - 0.5) * 24,
+          size: 4.5 + Math.random() * 4.5,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.9,
+          color: colors[i % colors.length],
+        });
+      }
+      if (wispsRef.current.length > 64) {
+        wispsRef.current.splice(0, wispsRef.current.length - 64);
+      }
+    }
+    setReleasedWisps((c) => c + 1);
+    setLessonIdx((i) => (i + 1) % PROJECTS.length);
+  };
+
+  const activeLessonProj = PROJECTS[lessonIdx];
+
   return (
     <div ref={bodyRef} className="relative w-full bg-[#FAF6F0] text-[#1E2229]">
       {/* ================================================================= */}
-      {/* ACT 1 (90vh): FULL-BLEED GOLDEN-HOUR RAINBOW HORIZON HERO         */}
+      {/* ACT 1 (90vh): INTERACTIVE GOLDEN-HOUR PRISMATIC DAWN HERO         */}
+      {/* Click sky to release golden dawn light-petals & cycle 07 lessons! */}
       {/* ================================================================= */}
       <header
         onMouseMove={handleMouseMove}
         onMouseLeave={() => setTilt({ x: 0, y: 0 })}
-        className="relative flex min-h-[88vh] w-full flex-col justify-between overflow-hidden px-5 pt-7 pb-16 sm:px-10"
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest("a, button")) return;
+          releaseGoldenPetals(e.clientX, e.clientY);
+        }}
+        className="relative flex min-h-[88vh] w-full cursor-pointer flex-col justify-between overflow-hidden px-5 pt-7 pb-16 sm:px-10"
       >
         <div
           aria-hidden="true"
@@ -120,19 +247,26 @@ export function DawnReflectionClient() {
           />
         </div>
 
-        {/* Subtle Mouse-Reactive Golden Sunbeam & Rainbow Glow */}
+        {/* Mouse-Reactive Prismatic Rainbow Arc & Golden Sunbeam */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-50 transition-transform duration-500"
+          className="pointer-events-none absolute inset-0 opacity-60 transition-transform duration-500"
           style={{
-            transform: `translate3d(${tilt.x * 1.4}px, ${tilt.y * 0.9}px, 0)`,
+            transform: `translate3d(${tilt.x * 1.6}px, ${tilt.y * 1.1}px, 0)`,
             background:
-              "radial-gradient(ellipse 65% 48% at 50% 42%, rgba(255,222,166,0.36), rgba(154,210,242,0.2) 55%, transparent 78%)",
+              "radial-gradient(ellipse 68% 52% at 50% 42%, rgba(255,224,166,0.34), rgba(248,184,208,0.18) 42%, rgba(154,210,242,0.22) 60%, transparent 80%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/38 via-black/15 to-black/78"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/18 to-black/82"
+        />
+
+        {/* Interactive Golden Wishing Petals Canvas */}
+        <canvas
+          ref={skyCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
         />
 
         {/* Top Byline Header */}
@@ -159,33 +293,51 @@ export function DawnReflectionClient() {
             />
           </div>
 
-          <span className="font-telemetry rounded-full border border-white/25 bg-black/30 px-3.5 py-1.5 text-[10px] text-white/90 backdrop-blur-md">
-            21°C · BÌNH MINH SAU BÃO · HOÀN TẤT 07 MÙA
+          <span className="rounded-full border border-white/25 bg-black/30 px-3.5 py-1.5 text-white/90 backdrop-blur-md">
+            <ScrambleTelemetry
+              text={`21°C · BÌNH MINH SAU BÃO · ${releasedWisps} ĐỐM SÁNG`}
+              className="text-[10px]"
+            />
           </span>
         </div>
 
-        {/* Hero Headline & Scroll Prompt */}
-        <div className="relative z-30 mx-auto mt-auto w-full max-w-[1260px] pt-24 text-white">
-          <CondensationReveal scrollTriggered={false} triggerKey="dawn-hero">
-            <span className="font-telemetry block text-[10.5px] text-white/85">
-              CHƯƠNG CUỐI · PANORAMIC DAWN FINALE
-            </span>
-            <WindBreathHeading
-              as="h1"
-              className="mt-3 max-w-4xl text-[clamp(2.4rem,5.4vw,4.8rem)] font-medium leading-[1.08] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.42)]"
+        {/* Hero Headline + Interactive Cycling 07-Lesson Dawn Ribbon */}
+        <div className="relative z-30 mx-auto mt-auto w-full max-w-[1260px] pt-20 text-white">
+          <span className="font-telemetry block text-[10.5px] text-[#FFE2A8]">
+            CHƯƠNG CUỐI · CHẠM BẦU TRỜI ĐỂ THẢ ÁNH SÁNG & ĐỌC 07 ĐÚC KẾT
+          </span>
+
+          <PoeticInkHeading
+            as="h1"
+            className="mt-3 max-w-4xl text-[clamp(2.8rem,6.2vw,5.4rem)] font-medium leading-[1.04] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,0.45)]"
+          >
+            Đi qua Bốn Mùa, đón Ánh Bình Minh Mới
+          </PoeticInkHeading>
+
+          {/* Interactive 07-Lesson Cycling Ribbon */}
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/25 bg-black/34 px-6 py-4 backdrop-blur-md">
+            <div className="max-w-2xl">
+              <span className="font-telemetry block text-[9.5px] text-[#FFE2A8]">
+                ĐÚC KẾT {activeLessonProj.code} / 07 · {activeLessonProj.title}
+              </span>
+              <p className="font-poetic mt-1 text-[clamp(1.2rem,2vw,1.55rem)] italic text-white/95">
+                “{activeLessonProj.lesson}”
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => releaseGoldenPetals()}
+              className="season-focus shrink-0 rounded-full bg-white px-5 py-2.5 font-telemetry text-[10px] font-semibold text-[#111922] shadow-lg transition-transform hover:scale-105"
             >
-              Đi qua Bốn Mùa, đón Ánh Bình Minh Mới
-            </WindBreathHeading>
-            <p className="font-display mt-5 max-w-2xl text-[clamp(1.15rem,2vw,1.55rem)] italic leading-[1.5] text-white/92">
-              {OWNER_PROFILE.quote}
-            </p>
-          </CondensationReveal>
+              Thả ánh sáng · Đọc đúc kết tiếp →
+            </button>
+          </div>
         </div>
       </header>
 
       {/* ================================================================= */}
       {/* ACT 2: INTERACTIVE 4-SEASON VISUAL WINDOW GALLERY                 */}
-      {/* (Tall painterly full-bleed seasonal portals, ZERO plain boxes!)   */}
       {/* ================================================================= */}
       <section className="relative z-30 mx-auto max-w-[1280px] px-5 pt-20 pb-14 sm:px-10">
         <div
@@ -245,10 +397,10 @@ export function DawnReflectionClient() {
                 </div>
 
                 <div className="relative z-10">
-                  <h3 className="font-display text-2xl font-medium text-white">
+                  <h3 className="font-poetic text-3xl font-medium italic text-white">
                     {recap.seasonName}
                   </h3>
-                  <p className="mt-2.5 text-[14.5px] leading-[1.68] text-white/90">
+                  <p className="mt-2 text-[14.5px] leading-[1.68] text-white/90">
                     {recap.highlight}
                   </p>
                   <span className="font-telemetry mt-4 inline-block text-[9.5px] text-white/85 transition-transform duration-300 group-hover:translate-x-1">
@@ -266,17 +418,13 @@ export function DawnReflectionClient() {
       {/* ================================================================= */}
       <section className="journal-grid-bg relative z-30 mx-auto max-w-[1280px] px-5 py-20 sm:px-10">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Sticky Almanac Identity */}
           <aside className="lg:sticky lg:top-12 lg:col-span-5">
             <span className="font-telemetry text-[10px] text-[#C96A32]">
               TỰ SỰ SAU 07 CHẶNG · QUỐC TẾ HỌC VNU-USSH
             </span>
-            <WindBreathHeading
-              as="h2"
-              className="mt-2 text-[clamp(1.9rem,3.4vw,2.9rem)] font-medium text-[#1E2229]"
-            >
+            <h2 className="font-arch mt-2 text-[clamp(1.9rem,3.4vw,2.9rem)] font-bold text-[#1E2229]">
               Chiêm nghiệm & Chân trời Mới
-            </WindBreathHeading>
+            </h2>
 
             <div className="mt-6 flex items-center gap-4 border-y border-[#1E2229]/14 py-5">
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#1E2229]/20">
@@ -313,52 +461,51 @@ export function DawnReflectionClient() {
             </a>
           </aside>
 
-          {/* Right 3-Part Editorial Chapters */}
           <div className="space-y-14 lg:col-span-7">
-            <article
-              data-dawn-reveal
-              className="border-t border-[#1E2229]/20 pt-8"
-            >
-              <span className="font-telemetry text-[10px] font-semibold text-[#C96A32]">
-                01 · TỔNG KẾT HÀNH TRÌNH
-              </span>
-              <h3 className="font-display mt-2.5 text-[clamp(1.5rem,2.5vw,2.1rem)] font-medium text-[#1E2229]">
-                Bảy khung cửa sổ thời tiết
-              </h3>
-              <p className="mt-4 text-[16.5px] leading-[1.85] text-[#353E49]">
-                {REFLECTION_CONTENT.summaryJourney}
-              </p>
-            </article>
-
-            <article
-              data-dawn-reveal
-              className="border-t border-[#1E2229]/20 pt-8"
-            >
-              <span className="font-telemetry text-[10px] font-semibold text-[#C96A32]">
-                02 · CHIÊM NGHIỆM CỐT LÕI
-              </span>
-              <h3 className="font-display mt-2.5 text-[clamp(1.5rem,2.5vw,2.1rem)] font-medium text-[#1E2229]">
-                Công cụ AI & Dấu ấn con người
-              </h3>
-              <p className="mt-4 text-[16.5px] leading-[1.85] text-[#353E49]">
-                {REFLECTION_CONTENT.coreInsight}
-              </p>
-            </article>
-
-            <article
-              data-dawn-reveal
-              className="border-t border-[#1E2229]/20 pt-8"
-            >
-              <span className="font-telemetry text-[10px] font-semibold text-[#C96A32]">
-                03 · ĐỊNH HƯỚNG CHẶNG TIẾP THEO
-              </span>
-              <h3 className="font-display mt-2.5 text-[clamp(1.5rem,2.5vw,2.1rem)] font-medium text-[#1E2229]">
-                Vươn ra chân trời Quốc tế học
-              </h3>
-              <p className="mt-4 text-[16.5px] leading-[1.85] text-[#353E49]">
-                {REFLECTION_CONTENT.futureDirection}
-              </p>
-            </article>
+            {[
+              {
+                num: "01",
+                tag: "TỔNG KẾT HÀNH TRÌNH",
+                title: "Bảy khung cửa sổ thời tiết",
+                body: REFLECTION_CONTENT.summaryJourney,
+              },
+              {
+                num: "02",
+                tag: "CHIÊM NGHIỆM CỐT LÕI",
+                title: "Công cụ AI & Dấu ấn con người",
+                body: REFLECTION_CONTENT.coreInsight,
+              },
+              {
+                num: "03",
+                tag: "ĐỊNH HƯỚNG CHẶNG TIẾP THEO",
+                title: "Vươn ra chân trời Quốc tế học",
+                body: REFLECTION_CONTENT.futureDirection,
+              },
+            ].map((ch) => (
+              <article
+                key={ch.num}
+                data-dawn-reveal
+                className="border-t border-[#1E2229]/20 pt-8"
+              >
+                <div className="flex items-baseline gap-3">
+                  <span className="font-arch text-3xl font-bold text-[#C96A32]/35">
+                    {ch.num}
+                  </span>
+                  <span className="font-telemetry text-[10px] font-semibold text-[#C96A32]">
+                    {ch.tag}
+                  </span>
+                </div>
+                <PoeticInkHeading
+                  as="h3"
+                  className="mt-2 text-[clamp(1.8rem,2.9vw,2.45rem)] font-medium text-[#1E2229]"
+                >
+                  {ch.title}
+                </PoeticInkHeading>
+                <p className="mt-4 text-[16.5px] leading-[1.85] text-[#353E49]">
+                  {ch.body}
+                </p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -384,17 +531,18 @@ export function DawnReflectionClient() {
             BÌNH MINH SAU BÃO · KHÉP VÒNG 4 MÙA
           </span>
 
-          <CondensationReveal>
-            <blockquote className="font-display mt-5 text-[clamp(1.6rem,3.3vw,2.65rem)] italic leading-[1.4] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
-              {REFLECTION_CONTENT.closingQuote}
-            </blockquote>
-          </CondensationReveal>
+          <SunbeamShimmerHeading
+            as="h2"
+            className="mt-5 text-[clamp(1.65rem,3.3vw,2.75rem)] font-bold leading-[1.32]"
+          >
+            {REFLECTION_CONTENT.closingQuote}
+          </SunbeamShimmerHeading>
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
             <WeatherLink
               href="/"
               targetSeason="spring-rain"
-              className="season-focus font-display text-xl italic text-white"
+              className="season-focus font-poetic text-2xl italic text-white"
             >
               <HandDrawnInkText accentColor="#FBD38D">
                 Mở lại vòng quay Mùa Xuân
