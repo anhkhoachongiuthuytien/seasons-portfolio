@@ -713,7 +713,7 @@ export function FourSeasonsHomeClient() {
                           {springEntry.heading}
                         </span>
                       </div>
-                      <span className="font-telemetry text-[9px] text-white/85 transition-transform duration-300 group-hover:translate-x-1">
+                      <span className="font-telemetry shrink-0 whitespace-nowrap text-[9px] text-white/85 transition-transform duration-300 group-hover:translate-x-1">
                         Xem →
                       </span>
                     </div>
@@ -750,7 +750,7 @@ export function FourSeasonsHomeClient() {
             ref={(el) => {
               stageRefs.current[1] = el;
             }}
-            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 py-24 sm:px-10 lg:pr-28"
+            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-center px-5 pt-32 pb-20 sm:px-10 lg:pr-28"
           >
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
               {/* Left 6 Cols: 3-SLICE STAGGERED VERTICAL CINEMA GALLERY (Codrops #gallery-slices) */}
@@ -967,8 +967,8 @@ export function FourSeasonsHomeClient() {
                       className="object-cover"
                     />
                   </div>
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-transparent to-transparent" />
-                  <div className="absolute right-5 bottom-4 left-5 flex items-center justify-between font-telemetry text-[9.5px] text-white/95">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/68 via-transparent to-black/25" />
+                  <div className="absolute top-4 right-5 left-5 flex items-center justify-between font-telemetry text-[9.5px] text-white/95">
                     <span className="text-[#F6B483]">WS-04 · THU VÀNG</span>
                     <span>19°C</span>
                   </div>
