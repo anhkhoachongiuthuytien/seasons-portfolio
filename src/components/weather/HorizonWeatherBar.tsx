@@ -41,7 +41,7 @@ export function HorizonWeatherBar() {
   return (
     <nav
       aria-label="Đường Chân Trời Thời Tiết"
-      className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3 sm:bottom-4"
+      className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4"
     >
       <div
         className="pointer-events-auto flex items-center gap-2 rounded-full border px-2.5 py-1.5 shadow-[0_14px_40px_rgba(8,16,26,0.28)] backdrop-blur-xl transition-colors duration-500 sm:gap-4 sm:px-4"

@@ -13,6 +13,7 @@ import {
 import { withBasePath } from "@/lib/assetPath";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
+import { SeasonAtmosphericFX } from "@/components/weather/SeasonAtmosphericFX";
 import {
   FrostCrystalHeading,
   HandDrawnInkText,
@@ -246,6 +247,12 @@ export function FourSeasonsHomeClient() {
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080e14]/82 via-transparent to-[#080e14]/45"
           />
 
+          {/* Rich 60fps Signature Per-Season Canvas Atmosphere (Petals, God-rays, Maple Leaves, Bokeh Snow) */}
+          <SeasonAtmosphericFX
+            seasonId={activeSeasonId}
+            className="!absolute !inset-0 !z-10"
+          />
+
           {/* SEASON-SPECIFIC INTERACTIVE ATMOSPHERE OVERLAYS */}
           {/* 1. Spring Interactive Pond Raindrop Ripples */}
           {activeStageIdx === 0 && (
@@ -309,8 +316,8 @@ export function FourSeasonsHomeClient() {
             </span>
           </div>
 
-          {/* Top-Right Live Scramble Season Telemetry */}
-          <div className="pointer-events-none absolute top-6 right-5 z-20 hidden items-center gap-3 rounded-full border border-white/25 bg-black/32 px-4 py-1.5 backdrop-blur-md sm:right-10 sm:flex">
+          {/* Top-Right Live Scramble Season Telemetry (tucked neatly below top Horizon bar) */}
+          <div className="pointer-events-none absolute top-20 right-5 z-20 hidden items-center gap-3 rounded-full border border-white/25 bg-black/32 px-4 py-1.5 backdrop-blur-md sm:right-10 sm:flex">
             <span
               className="h-2 w-2 rounded-full transition-colors duration-500"
               style={{ backgroundColor: activeTheme.accentHex }}
@@ -367,7 +374,7 @@ export function FourSeasonsHomeClient() {
             ref={(el) => {
               stageRefs.current[0] = el;
             }}
-            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-between px-5 pt-6 pb-28 sm:px-10 sm:pt-8"
+            className="mx-auto flex min-h-screen w-full max-w-[1320px] flex-col justify-between px-5 pt-20 pb-12 sm:px-10 sm:pt-24"
           >
             <header className="flex items-center gap-3">
               <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/55 bg-white p-[1px] shadow-md">
@@ -389,24 +396,24 @@ export function FourSeasonsHomeClient() {
               </div>
             </header>
 
-            <div className="my-auto grid grid-cols-1 items-end gap-10 py-12 lg:grid-cols-12 lg:items-center lg:pr-20">
+            <div className="my-auto grid grid-cols-1 items-end gap-8 py-6 lg:grid-cols-12 lg:items-center lg:pr-20">
               <div className="lg:col-span-7">
-                <div className="mb-6 flex items-center gap-4">
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/85 shadow-[0_12px_32px_rgba(0,0,0,0.45)] sm:h-24 sm:w-24">
+                <div className="mb-5 flex items-center gap-5">
+                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-[2.5px] border-white/90 shadow-[0_16px_42px_rgba(0,0,0,0.5)] ring-4 ring-white/15 sm:h-36 sm:w-36">
                     <Image
                       src={OWNER_PROFILE.avatarImage}
                       alt={OWNER_PROFILE.fullName}
                       fill
                       priority
-                      sizes="112px"
+                      sizes="160px"
                       className="object-cover"
                     />
                   </div>
-                  <div className="border-l border-white/30 pl-4">
+                  <div className="border-l border-white/30 pl-5">
                     <span className="font-telemetry block text-[10px] text-[#F8C4D4]">
                       MÙA I · XUÂN KHỞI NGUYÊN · 18°C
                     </span>
-                    <span className="font-poetic mt-1 block text-2xl italic text-white/95 sm:text-[26px]">
+                    <span className="font-poetic mt-1 block text-2xl italic text-white/95 sm:text-[28px]">
                       {OWNER_PROFILE.major} · MSSV {OWNER_PROFILE.studentId}
                     </span>
                   </div>
@@ -416,18 +423,18 @@ export function FourSeasonsHomeClient() {
                   as="h1"
                   text={OWNER_PROFILE.fullName}
                   scrollTriggered={false}
-                  className="font-display text-[clamp(2.6rem,5.8vw,5.1rem)] font-medium leading-[1.06] tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.4)]"
+                  className="font-display text-[clamp(2.5rem,5.2vw,4.6rem)] font-medium leading-[1.06] tracking-tight text-white drop-shadow-[0_8px_36px_rgba(0,0,0,0.4)]"
                 />
 
-                <p className="font-poetic mt-5 max-w-[34ch] text-[clamp(1.4rem,2.4vw,2rem)] italic leading-[1.38] text-[#FFE8F0]">
+                <p className="font-poetic mt-4 max-w-[34ch] text-[clamp(1.35rem,2.2vw,1.85rem)] italic leading-[1.38] text-[#FFE8F0]">
                   {OWNER_PROFILE.quote}
                 </p>
 
-                <p className="mt-4 max-w-xl text-[15.5px] leading-[1.82] text-white/84">
+                <p className="mt-3.5 max-w-xl text-[15px] leading-[1.78] text-white/86">
                   {springEntry.body}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-5">
+                <div className="mt-6 flex flex-wrap items-center gap-5">
                   <button
                     type="button"
                     onClick={() => jumpToStage(1)}
@@ -650,7 +657,7 @@ export function FourSeasonsHomeClient() {
       {/* ================================================================= */}
       <section
         id="du-an-bon-mua"
-        className="journal-grid-bg relative z-30 w-full bg-[#F6F2EC] px-5 pt-24 pb-36 text-[#1E2421] sm:px-10"
+        className="journal-grid-bg relative z-30 w-full bg-[#F6F2EC] px-5 pt-24 pb-24 text-[#1E2421] sm:px-10"
       >
         <div className="mx-auto max-w-[1260px]">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1E2421]/15 pb-8">
@@ -686,7 +693,7 @@ export function FourSeasonsHomeClient() {
                   className="season-focus group relative flex h-52 flex-col justify-between overflow-hidden rounded-xl border border-[#1E2421]/14 p-5 text-white shadow-[0_14px_36px_rgba(30,36,33,0.12)]"
                 >
                   <Image
-                    src={st.sceneImage}
+                    src={proj.projectImage}
                     alt={proj.title}
                     fill
                     sizes="(max-width: 640px) 92vw, 320px"
@@ -720,7 +727,7 @@ export function FourSeasonsHomeClient() {
               className="season-focus group relative flex h-52 flex-col justify-between overflow-hidden rounded-xl border border-[#C96A32]/40 p-5 text-white shadow-[0_14px_36px_rgba(30,36,33,0.12)]"
             >
               <Image
-                src={SEASON_THEMES["dawn-rainbow"].sceneImage}
+                src={withBasePath("/images/projects/dawn-finale.jpg")}
                 alt="Bình minh sau bão"
                 fill
                 sizes="(max-width: 640px) 92vw, 320px"

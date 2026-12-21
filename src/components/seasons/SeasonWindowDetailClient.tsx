@@ -75,7 +75,7 @@ export function SeasonWindowDetailClient({
 
       {/* 64vh FULL-BLEED SCROLL-PARALLAX SEASON WINDOW BANNER */}
       <header
-        className="relative flex min-h-[64vh] w-full flex-col justify-between overflow-hidden px-5 pt-7 pb-12 sm:px-10"
+        className="relative flex min-h-[64vh] w-full flex-col justify-between overflow-hidden px-5 pt-20 pb-12 sm:px-10 sm:pt-24"
         style={{ backgroundColor: theme.bgHex }}
       >
         <div
@@ -86,7 +86,7 @@ export function SeasonWindowDetailClient({
           }}
         >
           <Image
-            src={theme.sceneImage}
+            src={project.projectImage}
             alt={project.title}
             fill
             priority
@@ -142,8 +142,8 @@ export function SeasonWindowDetailClient({
         </div>
       </header>
 
-      {/* CRISP ARCHIVAL READING DESK (`pb-36` so Bottom Horizon Bar NEVER covers content!) */}
-      <section className="relative z-30 w-full bg-[#FAF8F5] px-5 pt-14 pb-36 text-[#1A212B] sm:px-10">
+      {/* CRISP ARCHIVAL READING DESK */}
+      <section className="relative z-30 w-full bg-[#FAF8F5] px-5 pt-14 pb-24 text-[#1A212B] sm:px-10">
         <div className="mx-auto max-w-[1160px]">
           <div className="grid grid-cols-1 gap-8 border-b border-[#1A212B]/14 pb-10 lg:grid-cols-12">
             <div className="lg:col-span-8">
@@ -285,7 +285,7 @@ export function SeasonWindowDetailClient({
                 className="season-focus group relative flex h-36 flex-col justify-between overflow-hidden rounded-xl border border-[#1A212B]/15 p-5 text-white"
               >
                 <Image
-                  src={SEASON_THEMES[prevProject.seasonId].sceneImage}
+                  src={prevProject.projectImage}
                   alt={prevProject.title}
                   fill
                   sizes="540px"
@@ -311,7 +311,7 @@ export function SeasonWindowDetailClient({
                 className="season-focus group relative flex h-36 flex-col justify-between overflow-hidden rounded-xl border border-[#1A212B]/15 p-5 text-right text-white"
               >
                 <Image
-                  src={SEASON_THEMES[nextProject.seasonId].sceneImage}
+                  src={nextProject.projectImage}
                   alt={nextProject.title}
                   fill
                   sizes="540px"

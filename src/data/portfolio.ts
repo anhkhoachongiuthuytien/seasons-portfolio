@@ -30,6 +30,8 @@ export interface ProjectEntry {
   code: string;
   slug: string;
   seasonId: SeasonId;
+  /** Unique artwork dedicated exclusively to /projects & /projects/[slug] (never reused from / hero!) */
+  projectImage: string;
   title: string;
   shortSubtitle: string;
   summary: string;
@@ -118,6 +120,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-01",
     slug: "du-an-1",
     seasonId: "spring-rain",
+    projectImage: withBasePath("/images/projects/proj-1-spring.jpg"),
     title: "Quản trị Hệ thống Tệp tin & Thư mục Số",
     shortSubtitle: "Mưa Xuân · 18°C · Nền tảng chuẩn hóa",
     summary:
@@ -141,6 +144,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-02",
     slug: "du-an-2",
     seasonId: "summer-clouds",
+    projectImage: withBasePath("/images/projects/proj-2-summer.jpg"),
     title: "Khảo cứu Học thuật: Ngoại giao Cây tre Việt Nam",
     shortSubtitle: "Nắng Hạ & Mây · 31°C · Quốc tế học (2016–2025)",
     summary:
@@ -164,6 +168,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-03",
     slug: "du-an-3",
     seasonId: "summer-storm",
+    projectImage: withBasePath("/images/seasons/summer-storm.jpg"),
     title: "Phát triển Kỹ năng Viết Prompt Hiệu quả cho LLM",
     shortSubtitle: "Giông Chiều Hạ · 25°C · Thực nghiệm 3 cấp độ",
     summary:
@@ -187,6 +192,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-04",
     slug: "du-an-4",
     seasonId: "autumn-gold",
+    projectImage: withBasePath("/images/projects/proj-4-autumn.jpg"),
     title: "Hợp tác Trực tuyến Nhóm 16: Ngân hàng đề Lịch sử Đảng",
     shortSubtitle: "Thu Vàng · 19°C · Điều phối hệ sinh thái số",
     summary:
@@ -210,6 +216,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-05",
     slug: "du-an-5",
     seasonId: "autumn-mist",
+    projectImage: withBasePath("/images/projects/proj-5-mist.jpg"),
     title: "AI Tạo sinh Thiết kế Slide: Cá nhân hóa Marketing",
     shortSubtitle: "Sương Mù · 13°C · Sáng tạo đa phương tiện",
     summary:
@@ -233,6 +240,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-06",
     slug: "du-an-6",
     seasonId: "winter-snow",
+    projectImage: withBasePath("/images/projects/proj-6-winter.jpg"),
     title: "Đạo đức AI Học thuật & Chiến lược PESTLE VinFast tại Mỹ",
     shortSubtitle: "Tuyết Đông · -2°C · Liêm chính & 5 Nguyên tắc",
     summary:
@@ -256,6 +264,7 @@ export const PROJECTS: ProjectEntry[] = [
     code: "WS-07",
     slug: "du-an-7",
     seasonId: "aurora-night",
+    projectImage: withBasePath("/images/seasons/aurora-night.jpg"),
     title: "Phân tích Diễn ngôn & Sắc thái Báo chí bằng AI",
     shortSubtitle: "Đêm Cực Quang · -12°C · Đối chiếu đa nguồn tin",
     summary:

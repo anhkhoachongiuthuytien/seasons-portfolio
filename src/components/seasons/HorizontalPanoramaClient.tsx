@@ -6,6 +6,7 @@ import { PROJECTS } from "@/data/portfolio";
 import { SEASON_THEMES } from "@/data/seasons";
 import { useWeatherStore } from "@/store/weatherStore";
 import { WeatherLink } from "@/components/weather/WeatherLink";
+import { SeasonAtmosphericFX } from "@/components/weather/SeasonAtmosphericFX";
 import {
   ScrambleTelemetry,
   SunbeamShimmerHeading,
@@ -84,7 +85,7 @@ export function HorizontalPanoramaClient() {
               }`}
             >
               <Image
-                src={st.sceneImage}
+                src={proj.projectImage}
                 alt={st.labelVi}
                 fill
                 priority={idx === 0}
@@ -98,6 +99,12 @@ export function HorizontalPanoramaClient() {
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,14,20,0.68)_0%,rgba(8,14,20,0.46)_48%,rgba(8,14,20,0.82)_100%)]"
+        />
+
+        {/* Dedicated Rich Per-Season Atmospheric FX Layer (Sakura, God-rays, Storm Lightning, Maple Leaves, Mist, Snow, Aurora) */}
+        <SeasonAtmosphericFX
+          seasonId={activeProject.seasonId}
+          className="!absolute !inset-0 !z-10"
         />
 
         {/* Giant Outlined Architectural Watermark gliding behind the 3D Card Fan */}
@@ -115,7 +122,7 @@ export function HorizontalPanoramaClient() {
       </div>
 
       {/* Foreground Interactive Stage */}
-      <div className="relative z-30 mx-auto flex min-h-screen w-full max-w-[1380px] flex-col justify-between px-4 pt-7 pb-28 sm:px-10 sm:pt-9">
+      <div className="relative z-30 mx-auto flex min-h-screen w-full max-w-[1380px] flex-col justify-between px-4 pt-20 pb-12 sm:px-10 sm:pt-24">
         {/* Top Architectural Header + View Mode Toggle */}
         <header className="flex flex-wrap items-end justify-between gap-5">
           <div>
@@ -251,7 +258,7 @@ export function HorizontalPanoramaClient() {
                       }}
                     >
                       <Image
-                        src={st.sceneImage}
+                        src={proj.projectImage}
                         alt={proj.title}
                         fill
                         sizes="480px"
@@ -417,7 +424,7 @@ export function HorizontalPanoramaClient() {
                   className="season-focus group relative flex h-64 flex-col justify-between overflow-hidden rounded-2xl border border-white/25 p-6 text-white shadow-[0_18px_48px_rgba(0,0,0,0.4)] transition-transform duration-300 hover:-translate-y-1.5"
                 >
                   <Image
-                    src={st.sceneImage}
+                    src={proj.projectImage}
                     alt={proj.title}
                     fill
                     sizes="(max-width: 768px) 92vw, 420px"
